@@ -241,7 +241,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     h.append("const pinData=").append(data).append(";const fit='").append(fitMode).append("';");
     h.append("function layout(){const img=document.getElementById('photo');const layer=document.getElementById('pins');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;");
     h.append("if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}const ox=(w-rw)/2,oy=(h-rh)/2;layer.innerHTML='';");
-    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;b.style.left=(ox+rw*p.x/100)+'px';b.style.top=(oy+rh*p.y/100)+'px';b.onclick=()=>{if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id)};layer.appendChild(b);});}");
+    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;b.style.left=(ox+rw*p.x/100)+'px';b.style.top=(oy+rh*p.y/100)+'px';b.onclick=(e)=>{e.stopPropagation();if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id)};layer.appendChild(b);});}");
+    h.append("document.getElementById('stage').addEventListener('click',function(e){const img=document.getElementById('photo');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}const ox=(w-rw)/2,oy=(h-rh)/2;const r=this.getBoundingClientRect();const px=e.clientX-r.left-ox,py=e.clientY-r.top-oy;if(px<0||py<0||px>rw||py>rh)return;const x=Math.max(0,Math.min(100,px/rw*100)),y=Math.max(0,Math.min(100,py/rh*100));if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPhotoTap(x,y);});");
     h.append("const img=document.getElementById('photo');if(img){img.onload=()=>{layout();if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageLoaded()};img.onerror=()=>{if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageError('Impossibile caricare l’immagine.');};}");
     h.append("window.addEventListener('resize',layout);setTimeout(layout,100);</script></body></html>");
     return h.toString();
@@ -254,6 +255,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     @JavascriptInterface public void onPinClick(final String id) {
       form.runOnUiThread(new Runnable(){public void run(){QuandoPinCliccato(id);}});
     }
+    @JavascriptInterface public void onPhotoTap(final double x, final double y) {
+      form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y);}});
+    }
     @JavascriptInterface public void onImageLoaded() {
       form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineCaricata();}});
     }
@@ -264,6 +268,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
 
   @SimpleEvent(description="Si verifica quando l'utente tocca un pin.")
   public void QuandoPinCliccato(String id) { EventDispatcher.dispatchEvent(this,"QuandoPinCliccato",id); }
+  @SimpleEvent(description="Si verifica quando l'utente tocca la fotografia fuori da un pin. X e Y sono percentuali 0-100.")
+  public void QuandoImmagineToccata(double x, double y) { EventDispatcher.dispatchEvent(this,"QuandoImmagineToccata",x,y); }
   @SimpleEvent(description="Si verifica quando la fotografia è stata caricata nel WebViewer.")
   public void QuandoImmagineCaricata() { EventDispatcher.dispatchEvent(this,"QuandoImmagineCaricata"); }
   @SimpleEvent(description="Si verifica dopo il caricamento corretto di un progetto JSON.")
