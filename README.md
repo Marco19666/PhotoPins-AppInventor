@@ -16,7 +16,7 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 - `ImpostaImmagine(source)`, `CancellaImmagine()`
 - `AdattaImmagine("Contieni" | "Riempi" | "Allunga")`
 - `ImpostaStilePinPredefinito(colore, dimensione)`
-- `AggiungiPin(id,x,y)`, `ModificaPin(id,colore,dimensione)`, `SpostaPin(id,x,y)`
+- `AggiungiPin(id,x,y)`, `AggiungiPinAutomatico(x,y)` (restituisce l'ID), `ModificaPin(id,colore,dimensione)`, `SpostaPin(id,x,y)`
 - `EliminaPin(id)` (restituisce true/false), `CancellaPin()`, `MostraPin(id,visibile)`
 - `NumeroPin()`, `OttieniDatiPin(id)`
 - `EsportaProgetto()`, `CaricaProgetto(json)`
