@@ -33,6 +33,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   private String defaultPinColor = "#E53935";
   private int defaultPinSize = 18;
   private long nextPinSequence = 1;
+  private String selectedPinId = "";
   private final LinkedHashMap<String, PinData> pins = new LinkedHashMap<String, PinData>();
 
   private static class PinData {
@@ -117,7 +118,21 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       return;
     }
     pins.put(id, new PinData(id,x,y,defaultPinColor,defaultPinSize,true));
+    selectedPinId = id;
     render();
+  }
+
+  @SimpleFunction(description="Crea automaticamente un pin nella posizione indicata e restituisce il suo ID univoco.")
+  public String AggiungiPinAutomatico(double x, double y) {
+    if (!validPosition(x,y)) {
+      QuandoErrore("COORDINATE_NON_VALIDE", "Le coordinate devono essere comprese tra 0 e 100.");
+      return "";
+    }
+    String id = generaIdPin();
+    pins.put(id, new PinData(id,x,y,defaultPinColor,defaultPinSize,true));
+    selectedPinId = id;
+    render();
+    return id;
   }
 
   @SimpleFunction(description="Modifica colore e dimensione di un pin esistente.")
@@ -150,12 +165,25 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       QuandoErrore("PIN_INESISTENTE", "Nessun pin con ID: " + id);
       return false;
     }
+    if (id.trim().equals(selectedPinId)) selectedPinId = "";
     render();
     return true;
   }
 
+  @SimpleFunction(description="Elimina il pin attualmente selezionato toccandolo nella fotografia.")
+  public boolean EliminaPinSelezionato() {
+    if (selectedPinId.length() == 0) {
+      QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare.");
+      return false;
+    }
+    return EliminaPin(selectedPinId);
+  }
+
+  @SimpleFunction(description="Restituisce l'ID del pin attualmente selezionato.")
+  public String IdPinSelezionato() { return selectedPinId; }
+
   @SimpleFunction(description="Elimina tutti i pin.")
-  public void CancellaPin() { pins.clear(); render(); }
+  public void CancellaPin() { pins.clear(); selectedPinId = ""; render(); }
 
   @SimpleFunction(description="Mostra o nasconde un pin.")
   public void MostraPin(String id, boolean visibile) {
@@ -208,7 +236,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
         if (!validId(id)||!validPosition(x,y)||!isColor(color)||size<6||size>100) throw new Exception("Dati pin non validi.");
         loaded.put(id,new PinData(id,x,y,color,size,o.optBoolean("visible",true)));
       }
-      imageSource=newImage; fitMode=newFit; pins.clear(); pins.putAll(loaded); render(); QuandoProgettoCaricato();
+      imageSource=newImage; fitMode=newFit; pins.clear(); pins.putAll(loaded); selectedPinId=""; render(); QuandoProgettoCaricato();
     } catch(Exception e) { QuandoErrore("PROGETTO_NON_VALIDO",e.getMessage()==null?"JSON non valido.":e.getMessage()); }
   }
 
@@ -272,7 +300,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
 
   private class PinBridge {
     @JavascriptInterface public void onPinClick(final String id) {
-      form.runOnUiThread(new Runnable(){public void run(){QuandoPinCliccato(id);}});
+      form.runOnUiThread(new Runnable(){public void run(){selectedPinId=id; QuandoPinCliccato(id);}});
     }
     @JavascriptInterface public void onPhotoTap(final double x, final double y) {
       form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y,generaIdPin());}});
