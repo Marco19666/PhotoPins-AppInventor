@@ -1,30 +1,44 @@
 # Image-Interactive – estensione per MIT App Inventor
 
-Estensione Java non visibile che visualizza una fotografia interattiva dentro un componente **WebViewer standard** già presente nella schermata. L'estensione genera la pagina HTML/SVG/JavaScript internamente: nei blocchi App Inventor non serve caricare HTML né usare URL temporanei.
+Estensione Java non visibile che visualizza una fotografia interattiva dentro un componente **WebViewer standard** già presente nella schermata. L'estensione genera internamente HTML, CSS e JavaScript: nei blocchi App Inventor non serve caricare HTML né usare URL temporanei.
 
 ## Utilizzo rapido
 
 1. Inserire `WebViewer1` nella schermata.
 2. In `Screen.Initialize`, chiamare `ImageInteractive1.ImpostaWebViewer(WebViewer1)`.
 3. Chiamare `ImpostaImmagine(percorso)` con un URL, URI o percorso accessibile alla WebView.
-4. Creare i pin con `AggiungiPin(id, x, y)`, coordinate percentuali 0-100.
-5. Quando un pin viene toccato, viene generato `QuandoPinCliccato(id)`.\n6. Quando si tocca una zona libera della fotografia, viene generato `QuandoImmagineToccata(x,y,id)`: usa direttamente le coordinate e l'ID suggerito in `AggiungiPin(id,x,y)`.
+4. Per aggiungere pin, attivare `ModalitaInserimentoPin(true)` e toccare la fotografia.
+5. Terminato l'inserimento, chiamare `ModalitaInserimentoPin(false)`.
 
-## Blocchi
+## Metodi
 
 - `ImpostaWebViewer(WebViewer)`
 - `ImpostaImmagine(source)`, `CancellaImmagine()`
 - `AdattaImmagine("Contieni" | "Riempi" | "Allunga")`
-- `ImpostaStilePinPredefinito(colore, dimensione)`
-- `AggiungiPin(id,x,y)`, `AggiungiPinAutomatico(x,y)` (restituisce l'ID), `ModificaPin(id,colore,dimensione)`, `SpostaPin(id,x,y)`
-- `EliminaPin(id)` (restituisce true/false), `CancellaPin()`, `MostraPin(id,visibile)`
-- `NumeroPin()`, `OttieniDatiPin(id)`
+- `ModalitaInserimentoPin(attiva)`: attiva/disattiva la creazione visuale dei pin. È disattivata all'avvio.
+- `ImpostaStilePinPredefinito(colore, dimensione)`: definisce l'aspetto dei nuovi pin.
+- `ModificaPinSelezionato(colore, dimensione)`
+- `EliminaPinSelezionato()`
+- `CancellaPin()`
+- `NumeroPin()`
 - `EsportaProgetto()`, `CaricaProgetto(json)`
-- Eventi: `QuandoPinCliccato(id)`, `QuandoImmagineToccata(x,y,id)`, `QuandoImmagineCaricata()`, `QuandoProgettoCaricato()`, `QuandoErrore(codice,messaggio)`
 
-## Coordinate e adattamento
+## Eventi
 
-X e Y sono percentuali rispetto all'area effettivamente visibile della fotografia, non rispetto alle eventuali bande vuote del WebViewer. La posizione dei pin viene ricalcolata al ridimensionamento e quando cambia la modalità di adattamento.
+- `QuandoImmagineToccata(x,y)`: tocco su una zona libera della fotografia. Non crea un pin se la modalità inserimento è disattivata.
+- `QuandoPinSelezionato(id,x,y)`: un pin è stato selezionato toccandolo.
+- `QuandoPinSpostato(id,x,y)`: posizione finale dopo il trascinamento di un pin.
+- `QuandoImmagineCaricata()`
+- `QuandoProgettoCaricato()`
+- `QuandoErrore(codice,messaggio)`
+
+## Comportamento
+
+- La modalità di inserimento è disattivata all'avvio: i tocchi accidentali sulla fotografia non creano pin.
+- Quando la modalità è attiva, un tocco sulla fotografia crea un pin con ID automatico e lo seleziona.
+- Toccando un pin lo si seleziona; trascinandolo con il dito lo si sposta.
+- Modifica ed eliminazione agiscono sempre sul pin selezionato. Gli ID sono gestiti internamente e comunicati solo tramite gli eventi.
+- Le coordinate X e Y sono percentuali (0-100) riferite all'area effettiva della fotografia.
 
 ## Percorsi immagine
 
