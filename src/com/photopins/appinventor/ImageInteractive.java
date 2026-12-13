@@ -224,7 +224,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     h.append("<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#151922;font-family:Arial,sans-serif;overflow:hidden}");
     h.append("#stage{position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}");
     h.append("#photo{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:").append(fitMode).append("}");
-    h.append("#pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 2px 8px #0009;pointer-events:auto;padding:0;cursor:pointer}");
+    h.append("#pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 2px 8px #0009;pointer-events:auto;padding:0;cursor:pointer;touch-action:none;user-select:none}");
     h.append("#empty{color:#fff;text-align:center;padding:24px}</style></head><body><div id='stage'>");
     if(imageSource.length()>0) h.append("<img id='photo' src='").append(safeImage).append("' alt='Immagine interattiva'>");
     else h.append("<div id='empty'>Seleziona un'immagine con il blocco ImpostaImmagine.</div>");
