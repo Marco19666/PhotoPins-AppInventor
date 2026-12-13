@@ -32,6 +32,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   private String fitMode = "contain";
   private String defaultPinColor = "#E53935";
   private int defaultPinSize = 18;
+  private long nextPinSequence = 1;
   private final LinkedHashMap<String, PinData> pins = new LinkedHashMap<String, PinData>();
 
   private static class PinData {
@@ -138,8 +139,20 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     p.x=x; p.y=y; render();
   }
 
-  @SimpleFunction(description="Elimina il pin con l'ID indicato.")
-  public void EliminaPin(String id) { pins.remove(id); render(); }
+  @SimpleFunction(description="Elimina il pin con l'ID indicato. Restituisce true se il pin è stato eliminato.")
+  public boolean EliminaPin(String id) {
+    if (id == null || id.trim().length() == 0) {
+      QuandoErrore("ID_NON_VALIDO", "Indica l'ID del pin da eliminare.");
+      return false;
+    }
+    PinData removed = pins.remove(id.trim());
+    if (removed == null) {
+      QuandoErrore("PIN_INESISTENTE", "Nessun pin con ID: " + id);
+      return false;
+    }
+    render();
+    return true;
+  }
 
   @SimpleFunction(description="Elimina tutti i pin.")
   public void CancellaPin() { pins.clear(); render(); }
@@ -206,6 +219,12 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     return "file:///android_asset/" + s;
   }
 
+  private String generaIdPin() {
+    String candidate;
+    do { candidate = "pin" + nextPinSequence++; } while (pins.containsKey(candidate));
+    return candidate;
+  }
+
   private boolean validId(String id) { return id!=null && id.trim().length()>0 && id.length()<=128; }
   private boolean validPosition(double x,double y) { return !Double.isNaN(x)&&!Double.isInfinite(x)&&!Double.isNaN(y)&&!Double.isInfinite(y)&&x>=0&&x<=100&&y>=0&&y<=100; }
   private boolean isColor(String c) { return c!=null && c.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"); }
@@ -256,7 +275,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       form.runOnUiThread(new Runnable(){public void run(){QuandoPinCliccato(id);}});
     }
     @JavascriptInterface public void onPhotoTap(final double x, final double y) {
-      form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y);}});
+      form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y,generaIdPin());}});
     }
     @JavascriptInterface public void onImageLoaded() {
       form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineCaricata();}});
@@ -268,8 +287,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
 
   @SimpleEvent(description="Si verifica quando l'utente tocca un pin.")
   public void QuandoPinCliccato(String id) { EventDispatcher.dispatchEvent(this,"QuandoPinCliccato",id); }
-  @SimpleEvent(description="Si verifica quando l'utente tocca la fotografia fuori da un pin. X e Y sono percentuali 0-100.")
-  public void QuandoImmagineToccata(double x, double y) { EventDispatcher.dispatchEvent(this,"QuandoImmagineToccata",x,y); }
+  @SimpleEvent(description="Si verifica quando l'utente tocca la fotografia fuori da un pin. X e Y sono percentuali 0-100; id è un identificativo univoco suggerito per il nuovo pin.")
+  public void QuandoImmagineToccata(double x, double y, String id) { EventDispatcher.dispatchEvent(this,"QuandoImmagineToccata",x,y,id); }
   @SimpleEvent(description="Si verifica quando la fotografia è stata caricata nel WebViewer.")
   public void QuandoImmagineCaricata() { EventDispatcher.dispatchEvent(this,"QuandoImmagineCaricata"); }
   @SimpleEvent(description="Si verifica dopo il caricamento corretto di un progetto JSON.")
