@@ -34,6 +34,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   private int defaultPinSize = 18;
   private long nextPinSequence = 1;
   private String selectedPinId = "";
+  private boolean insertionMode = false;
   private final LinkedHashMap<String, PinData> pins = new LinkedHashMap<String, PinData>();
 
   private static class PinData {
@@ -107,104 +108,32 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     defaultPinSize = dimensione;
   }
 
-  @SimpleFunction(description="Aggiunge un pin identificato da id. X e Y sono percentuali (0-100) rispetto all'area effettiva della fotografia.")
-  public void AggiungiPin(String id, double x, double y) {
-    if (!validId(id) || !validPosition(x,y)) {
-      QuandoErrore("PIN_NON_VALIDO", "ID obbligatorio e coordinate comprese tra 0 e 100.");
-      return;
-    }
-    if (pins.containsKey(id)) {
-      QuandoErrore("ID_DUPLICATO", "Esiste già un pin con questo ID.");
-      return;
-    }
-    pins.put(id, new PinData(id,x,y,defaultPinColor,defaultPinSize,true));
-    selectedPinId = id;
-    render();
-  }
+  @SimpleFunction(description="Attiva o disattiva la modalità di inserimento dei pin. Disattivata all'avvio.")
+  public void ModalitaInserimentoPin(boolean attiva) { insertionMode = attiva; }
 
-  @SimpleFunction(description="Crea automaticamente un pin nella posizione indicata e restituisce il suo ID univoco.")
-  public String AggiungiPinAutomatico(double x, double y) {
-    if (!validPosition(x,y)) {
-      QuandoErrore("COORDINATE_NON_VALIDE", "Le coordinate devono essere comprese tra 0 e 100.");
-      return "";
-    }
-    String id = generaIdPin();
-    pins.put(id, new PinData(id,x,y,defaultPinColor,defaultPinSize,true));
-    selectedPinId = id;
-    render();
-    return id;
-  }
-
-  @SimpleFunction(description="Modifica colore e dimensione di un pin esistente.")
-  public void ModificaPin(String id, String colore, int dimensione) {
-    PinData p = pins.get(id);
-    if (p == null) { QuandoErrore("PIN_INESISTENTE", "Nessun pin con questo ID."); return; }
+  @SimpleFunction(description="Modifica colore e dimensione del pin selezionato.")
+  public void ModificaPinSelezionato(String colore, int dimensione) {
+    PinData p = pins.get(selectedPinId);
+    if (p == null) { QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da modificare."); return; }
     if (!isColor(colore) || dimensione < 6 || dimensione > 100) {
-      QuandoErrore("STILE_NON_VALIDO", "Colore esadecimale non valido o dimensione fuori dall'intervallo 6-100 dp.");
-      return;
+      QuandoErrore("STILE_NON_VALIDO", "Colore esadecimale non valido o dimensione fuori dall'intervallo 6-100 dp."); return;
     }
     p.color=colore; p.size=dimensione; render();
   }
 
-  @SimpleFunction(description="Sposta un pin alle nuove coordinate percentuali.")
-  public void SpostaPin(String id, double x, double y) {
-    PinData p = pins.get(id);
-    if (p == null) { QuandoErrore("PIN_INESISTENTE", "Nessun pin con questo ID."); return; }
-    if (!validPosition(x,y)) { QuandoErrore("COORDINATE_NON_VALIDE", "Le coordinate devono essere comprese tra 0 e 100."); return; }
-    p.x=x; p.y=y; render();
-  }
-
-  @SimpleFunction(description="Elimina il pin con l'ID indicato. Restituisce true se il pin è stato eliminato.")
-  public boolean EliminaPin(String id) {
-    if (id == null || id.trim().length() == 0) {
-      QuandoErrore("ID_NON_VALIDO", "Indica l'ID del pin da eliminare.");
-      return false;
-    }
-    PinData removed = pins.remove(id.trim());
-    if (removed == null) {
-      QuandoErrore("PIN_INESISTENTE", "Nessun pin con ID: " + id);
-      return false;
-    }
-    if (id.trim().equals(selectedPinId)) selectedPinId = "";
-    render();
-    return true;
-  }
-
-  @SimpleFunction(description="Elimina il pin attualmente selezionato toccandolo nella fotografia.")
+  @SimpleFunction(description="Elimina il pin selezionato.")
   public boolean EliminaPinSelezionato() {
-    if (selectedPinId.length() == 0) {
-      QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare.");
-      return false;
+    if (selectedPinId.length() == 0 || !pins.containsKey(selectedPinId)) {
+      selectedPinId = ""; QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare."); return false;
     }
-    return EliminaPin(selectedPinId);
+    pins.remove(selectedPinId); selectedPinId = ""; render(); return true;
   }
-
-  @SimpleFunction(description="Restituisce l'ID del pin attualmente selezionato.")
-  public String IdPinSelezionato() { return selectedPinId; }
 
   @SimpleFunction(description="Elimina tutti i pin.")
   public void CancellaPin() { pins.clear(); selectedPinId = ""; render(); }
 
-  @SimpleFunction(description="Mostra o nasconde un pin.")
-  public void MostraPin(String id, boolean visibile) {
-    PinData p=pins.get(id);
-    if (p == null) { QuandoErrore("PIN_INESISTENTE", "Nessun pin con questo ID."); return; }
-    p.visible=visibile; render();
-  }
-
   @SimpleFunction(description="Restituisce il numero di pin.")
   public int NumeroPin() { return pins.size(); }
-
-  @SimpleFunction(description="Restituisce i dati JSON di un pin.")
-  public String OttieniDatiPin(String id) {
-    PinData p=pins.get(id);
-    if (p == null) return "";
-    try {
-      JSONObject o=new JSONObject(); o.put("id",p.id); o.put("x",p.x); o.put("y",p.y);
-      o.put("colore",p.color); o.put("dimensione",p.size); o.put("visibile",p.visible);
-      return o.toString();
-    } catch(Exception e) { return ""; }
-  }
 
   @SimpleFunction(description="Esporta immagine, modalità e pin in un JSON versionato.")
   public String EsportaProgetto() {
@@ -257,6 +186,21 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   private boolean validPosition(double x,double y) { return !Double.isNaN(x)&&!Double.isInfinite(x)&&!Double.isNaN(y)&&!Double.isInfinite(y)&&x>=0&&x<=100&&y>=0&&y<=100; }
   private boolean isColor(String c) { return c!=null && c.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"); }
 
+  private void creaPinDaTocco(final double x, final double y) {
+    if (!validPosition(x,y)) return;
+    final String id=generaIdPin();
+    pins.put(id,new PinData(id,x,y,defaultPinColor,defaultPinSize,true));
+    selectedPinId=id;
+    render();
+    form.runOnUiThread(new Runnable(){public void run(){QuandoPinSelezionato(id,x,y);}});
+  }
+
+  private void aggiornaPosizionePin(final String id, final double x, final double y) {
+    if (!validPosition(x,y)) return;
+    PinData p=pins.get(id); if(p==null)return;
+    p.x=x; p.y=y; selectedPinId=id; QuandoPinSpostato(id,x,y);
+  }
+
   private void render() {
     if (webView==null) return;
     final String html=buildHtml();
@@ -286,10 +230,10 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     else h.append("<div id='empty'>Seleziona un'immagine con il blocco ImpostaImmagine.</div>");
     h.append("<div id='pins'></div></div><script>");
     h.append("const pinData=").append(data).append(";const fit='").append(fitMode).append("';");
-    h.append("function layout(){const img=document.getElementById('photo');const layer=document.getElementById('pins');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;");
+    h.append("let dragging=null;function coords(cx,cy){const img=document.getElementById('photo');if(!img||!img.naturalWidth)return null;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const z=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*z;rh=ih*z;}const ox=(w-rw)/2,oy=(h-rh)/2;const r=document.getElementById('stage').getBoundingClientRect();const px=cx-r.left-ox,py=cy-r.top-oy;if(px<0||py<0||px>rw||py>rh)return null;return {x:Math.max(0,Math.min(100,px/rw*100)),y:Math.max(0,Math.min(100,py/rh*100))};}function layout(){const img=document.getElementById('photo');const layer=document.getElementById('pins');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;");
     h.append("if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}const ox=(w-rw)/2,oy=(h-rh)/2;layer.innerHTML='';");
-    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;b.style.left=(ox+rw*p.x/100)+'px';b.style.top=(oy+rh*p.y/100)+'px';b.onclick=(e)=>{e.stopPropagation();if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id)};layer.appendChild(b);});}");
-    h.append("document.getElementById('stage').addEventListener('click',function(e){const img=document.getElementById('photo');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}const ox=(w-rw)/2,oy=(h-rh)/2;const r=this.getBoundingClientRect();const px=e.clientX-r.left-ox,py=e.clientY-r.top-oy;if(px<0||py<0||px>rw||py>rh)return;const x=Math.max(0,Math.min(100,px/rw*100)),y=Math.max(0,Math.min(100,py/rh*100));if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPhotoTap(x,y);});");
+    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;b.style.left=(ox+rw*p.x/100)+'px';b.style.top=(oy+rh*p.y/100)+'px';b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dragging=b;b.setPointerCapture(e.pointerId);if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id,p.x,p.y)});b.addEventListener('pointermove',e=>{if(dragging!==b)return;const q=coords(e.clientX,e.clientY);if(q){b.style.left=q.x+'%';b.style.top=q.y+'%';}});b.addEventListener('pointerup',e=>{if(dragging!==b)return;dragging=null;const q=coords(e.clientX,e.clientY);if(q&&window.ImageInteractiveBridge)ImageInteractiveBridge.onPinMoved(p.id,q.x,q.y)});layer.appendChild(b);});}");
+    h.append("document.getElementById('stage').addEventListener('click',function(e){const img=document.getElementById('photo');if(!img||!img.naturalWidth)return;const w=img.clientWidth,h=img.clientHeight,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}const ox=(w-rw)/2,oy=(h-rh)/2;const q=coords(e.clientX,e.clientY);if(!q)return;if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPhotoTap(q.x,q.y);});");
     h.append("const img=document.getElementById('photo');if(img){img.onload=()=>{layout();if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageLoaded()};img.onerror=()=>{if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageError('Impossibile caricare l’immagine.');};}");
     h.append("window.addEventListener('resize',layout);setTimeout(layout,100);</script></body></html>");
     return h.toString();
@@ -299,11 +243,14 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   private String jsEscape(String s) { return s.replace("\\","\\\\").replace("'","\\'").replace("\n"," ").replace("\r"," "); }
 
   private class PinBridge {
-    @JavascriptInterface public void onPinClick(final String id) {
-      form.runOnUiThread(new Runnable(){public void run(){selectedPinId=id; QuandoPinCliccato(id);}});
+    @JavascriptInterface public void onPinClick(final String id, final double x, final double y) {
+      form.runOnUiThread(new Runnable(){public void run(){selectedPinId=id; QuandoPinSelezionato(id,x,y);}});
     }
     @JavascriptInterface public void onPhotoTap(final double x, final double y) {
-      form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y,generaIdPin());}});
+      form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineToccata(x,y); if(insertionMode) creaPinDaTocco(x,y);}});
+    }
+    @JavascriptInterface public void onPinMoved(final String id, final double x, final double y) {
+      form.runOnUiThread(new Runnable(){public void run(){aggiornaPosizionePin(id,x,y);}});
     }
     @JavascriptInterface public void onImageLoaded() {
       form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineCaricata();}});
@@ -313,10 +260,12 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     }
   }
 
-  @SimpleEvent(description="Si verifica quando l'utente tocca un pin.")
-  public void QuandoPinCliccato(String id) { EventDispatcher.dispatchEvent(this,"QuandoPinCliccato",id); }
-  @SimpleEvent(description="Si verifica quando l'utente tocca la fotografia fuori da un pin. X e Y sono percentuali 0-100; id è un identificativo univoco suggerito per il nuovo pin.")
-  public void QuandoImmagineToccata(double x, double y, String id) { EventDispatcher.dispatchEvent(this,"QuandoImmagineToccata",x,y,id); }
+  @SimpleEvent(description="Si verifica quando un pin viene selezionato.")
+  public void QuandoPinSelezionato(String id,double x,double y) { EventDispatcher.dispatchEvent(this,"QuandoPinSelezionato",id,x,y); }
+  @SimpleEvent(description="Si verifica quando il pin trascinato viene rilasciato.")
+  public void QuandoPinSpostato(String id,double x,double y) { EventDispatcher.dispatchEvent(this,"QuandoPinSpostato",id,x,y); }
+  @SimpleEvent(description="Si verifica quando l'utente tocca la fotografia fuori da un pin.")
+  public void QuandoImmagineToccata(double x, double y) { EventDispatcher.dispatchEvent(this,"QuandoImmagineToccata",x,y); }
   @SimpleEvent(description="Si verifica quando la fotografia è stata caricata nel WebViewer.")
   public void QuandoImmagineCaricata() { EventDispatcher.dispatchEvent(this,"QuandoImmagineCaricata"); }
   @SimpleEvent(description="Si verifica dopo il caricamento corretto di un progetto JSON.")
