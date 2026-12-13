@@ -8,7 +8,7 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 2. In `Screen.Initialize`, chiamare `ImageInteractive1.ImpostaWebViewer(WebViewer1)`.
 3. Chiamare `ImpostaImmagine(percorso)` con un URL, URI o percorso accessibile alla WebView.
 4. Creare i pin con `AggiungiPin(id, x, y)`, coordinate percentuali 0-100.
-5. Quando un pin viene toccato, viene generato `QuandoPinCliccato(id)`.
+5. Quando un pin viene toccato, viene generato `QuandoPinCliccato(id)`.\n6. Quando si tocca una zona libera della fotografia, viene generato `QuandoImmagineToccata(x,y)`: usa direttamente quelle coordinate in `AggiungiPin`.
 
 ## Blocchi
 
@@ -20,7 +20,7 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 - `EliminaPin(id)`, `CancellaPin()`, `MostraPin(id,visibile)`
 - `NumeroPin()`, `OttieniDatiPin(id)`
 - `EsportaProgetto()`, `CaricaProgetto(json)`
-- Eventi: `QuandoPinCliccato(id)`, `QuandoImmagineCaricata()`, `QuandoProgettoCaricato()`, `QuandoErrore(codice,messaggio)`
+- Eventi: `QuandoPinCliccato(id)`, `QuandoImmagineToccata(x,y)`, `QuandoImmagineCaricata()`, `QuandoProgettoCaricato()`, `QuandoErrore(codice,messaggio)`
 
 ## Coordinate e adattamento
 
