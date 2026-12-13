@@ -1,0 +1,36 @@
+name: Build Image Interactive AIX
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Install Ant
+        run: sudo apt-get update && sudo apt-get install -y ant
+      - name: Clone official MIT extension template
+        run: git clone --recurse-submodules https://github.com/mit-cml/extension-template.git extension-template
+      - name: Copy Image Interactive sources
+        run: |
+          mkdir -p extension-template/src/com/photopins/appinventor
+          cp src/com/photopins/appinventor/*.java extension-template/src/com/photopins/appinventor/
+      - name: Build AIX
+        working-directory: extension-template
+        run: ant extensions
+      - name: Upload AIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Image-Interactive-AIX
+          path: extension-template/out/*.aix
+          if-no-files-found: error
+          retention-days: 90
