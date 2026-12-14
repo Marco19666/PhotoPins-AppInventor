@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @DesignerComponent(
-  version = 4,
+  version = 5,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -186,6 +186,16 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       }
       root.put("pins",array); return root.toString();
     } catch(Exception e) { QuandoErrore("ESPORTAZIONE_FALLITA",e.getMessage()); return ""; }
+  }
+
+  @SimpleFunction(description="Restituisce il codice HTML completo dell'immagine interattiva, pronto per essere salvato in un file .html con il componente File di App Inventor. Le immagini devono essere raggiungibili dal dispositivo che apre il file, preferibilmente tramite URL http/https.")
+  public String EsportaHTML() {
+    try {
+      return buildHtml();
+    } catch(Exception e) {
+      QuandoErrore("ESPORTAZIONE_HTML_FALLITA", e.getMessage()==null?"Impossibile generare il documento HTML.":e.getMessage());
+      return "";
+    }
   }
 
   @SimpleFunction(description="Importa un progetto JSON precedentemente ottenuto con EsportaProgetto.")
