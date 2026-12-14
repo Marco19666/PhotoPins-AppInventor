@@ -143,11 +143,19 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     if (values != null) {
       Object[] rows = values.toArray();
       for (Object row : rows) {
-        if (!(row instanceof List<?>)) { QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve essere una coppia [Nome, URL]."); return; }
-        List<?> pair = (List<?>) row;
-        if (pair.size() < 2) { QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve contenere Nome e URL."); return; }
-        String name = String.valueOf(pair.get(0)).trim();
-        String url = String.valueOf(pair.get(1)).trim();
+        Object[] pair;
+        if (row instanceof YailList) {
+          pair = ((YailList) row).toArray();
+        } else if (row instanceof List<?>) {
+          pair = ((List<?>) row).toArray();
+        } else if (row instanceof Object[]) {
+          pair = (Object[]) row;
+        } else {
+          QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve essere una coppia [Nome, URL]."); return;
+        }
+        if (pair.length < 2) { QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve contenere Nome e URL."); return; }
+        String name = String.valueOf(pair[0]).trim();
+        String url = String.valueOf(pair[1]).trim();
         if (name.length()==0 || url.length()==0) { QuandoErrore("LISTA_NON_VALIDA","Nome e URL non possono essere vuoti."); return; }
         if (!(url.startsWith("http://") || url.startsWith("https://"))) { QuandoErrore("URL_NON_VALIDO","Sono accettati URL http:// e https://."); return; }
         parsed.put(name,url);
