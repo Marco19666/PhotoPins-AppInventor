@@ -8,6 +8,7 @@ import com.google.appinventor.components.annotations.DesignerComponent;
 import com.google.appinventor.components.annotations.SimpleEvent;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
+import com.google.appinventor.components.annotations.SimpleProperty;
 import com.google.appinventor.components.common.ComponentCategory;
 import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
 import com.google.appinventor.components.runtime.ComponentContainer;
@@ -132,7 +133,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   @SimpleFunction(description="Elimina tutti i pin.")
   public void CancellaPin() { pins.clear(); selectedPinId = ""; render(); }
 
-  @SimpleFunction(description="Restituisce il numero di pin.")
+  @SimpleProperty(description="Numero attuale di pin presenti nell'immagine.")
   public int NumeroPin() { return pins.size(); }
 
   @SimpleFunction(description="Esporta immagine, modalità e pin in un JSON versionato.")
@@ -148,8 +149,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     } catch(Exception e) { QuandoErrore("ESPORTAZIONE_FALLITA",e.getMessage()); return ""; }
   }
 
-  @SimpleFunction(description="Carica un progetto precedentemente esportato con EsportaProgetto.")
-  public void CaricaProgetto(String json) {
+  @SimpleFunction(description="Importa un progetto JSON precedentemente ottenuto con EsportaProgetto.")
+  public void ImportaProgetto(String json) {
     try {
       JSONObject root=new JSONObject(json);
       if (root.optInt("version",0)!=1) throw new Exception("Versione progetto non supportata.");
@@ -168,6 +169,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       imageSource=newImage; fitMode=newFit; pins.clear(); pins.putAll(loaded); selectedPinId=""; render(); QuandoProgettoCaricato();
     } catch(Exception e) { QuandoErrore("PROGETTO_NON_VALIDO",e.getMessage()==null?"JSON non valido.":e.getMessage()); }
   }
+
+  @SimpleFunction(description="Compatibilità: carica un progetto JSON. Preferire ImportaProgetto.")
+  public void CaricaProgetto(String json) { ImportaProgetto(json); }
 
   private String normalizeSource(String s) {
     if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("content://") ||
