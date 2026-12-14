@@ -1,5 +1,8 @@
 package com.photopins.appinventor;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -10,6 +13,7 @@ import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
 import com.google.appinventor.components.annotations.SimpleProperty;
 import com.google.appinventor.components.common.ComponentCategory;
+import com.google.appinventor.components.runtime.ActivityResultListener;
 import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
 import com.google.appinventor.components.runtime.ComponentContainer;
 import com.google.appinventor.components.runtime.EventDispatcher;
@@ -19,6 +23,10 @@ import org.json.JSONObject;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.BufferedWriter;
+import java.nio.charset.Charset;
 
 @DesignerComponent(
   version = 5,
@@ -27,7 +35,9 @@ import java.util.Map;
   nonVisible = true
 )
 @SimpleObject(external = true)
-public class ImageInteractive extends AndroidNonvisibleComponent {
+public class ImageInteractive extends AndroidNonvisibleComponent implements ActivityResultListener {
+  private int saveHtmlRequestCode = 0;
+  private String pendingHtml = "";
   private WebView webView;
   private String imageSource = "";
   private String fitMode = "contain";
@@ -197,6 +207,53 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       return "";
     }
   }
+
+  @SimpleFunction(description="Apre il selettore Android per salvare l'HTML generato come file .html. Se il nome è vuoto usa immagine_interattiva.html.")
+  public void SalvaHTML() {
+    try {
+      pendingHtml = buildHtml();
+      Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+      intent.addCategory(Intent.CATEGORY_OPENABLE);
+      intent.setType("text/html");
+      intent.putExtra(Intent.EXTRA_TITLE, "immagine_interattiva.html");
+      if (saveHtmlRequestCode == 0) {
+        saveHtmlRequestCode = form.registerForActivityResult(this);
+      }
+      form.startActivityForResult(intent, saveHtmlRequestCode);
+    } catch (Exception e) {
+      pendingHtml = "";
+      QuandoErroreEsportazione("AVVIO_SALVATAGGIO_FALLITO", e.getMessage()==null?"Impossibile aprire il selettore di salvataggio.":e.getMessage());
+    }
+  }
+
+  @Override
+  public void resultReturned(int requestCode, int resultCode, Intent data) {
+    if (requestCode != saveHtmlRequestCode) return;
+    if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+      pendingHtml = "";
+      return;
+    }
+    Uri uri = data.getData();
+    try {
+      OutputStream output = form.getContentResolver().openOutputStream(uri, "wt");
+      if (output == null) throw new Exception("Impossibile aprire il file selezionato.");
+      BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
+      writer.write(pendingHtml);
+      writer.flush();
+      writer.close();
+      pendingHtml = "";
+      QuandoHTMLSalvato(uri.toString());
+    } catch (Exception e) {
+      pendingHtml = "";
+      QuandoErroreEsportazione("SCRITTURA_HTML_FALLITA", e.getMessage()==null?"Impossibile scrivere il file HTML.":e.getMessage());
+    }
+  }
+
+  @SimpleEvent(description="Si verifica quando il file HTML è stato salvato. Restituisce l'URI del documento creato.")
+  public void QuandoHTMLSalvato(String uri) { EventDispatcher.dispatchEvent(this,"QuandoHTMLSalvato",uri); }
+
+  @SimpleEvent(description="Segnala un errore durante il salvataggio del file HTML.")
+  public void QuandoErroreEsportazione(String codice,String messaggio) { EventDispatcher.dispatchEvent(this,"QuandoErroreEsportazione",codice,messaggio); }
 
   @SimpleFunction(description="Importa un progetto JSON precedentemente ottenuto con EsportaProgetto.")
   public void ImportaProgetto(String json) {
