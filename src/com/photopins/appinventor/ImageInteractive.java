@@ -31,7 +31,7 @@ import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 11,
+  version = 12,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -187,6 +187,50 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void SetListaYouTube(YailList lista) { setActionList("youtube",lista); }
   @SimpleFunction(description="Imposta la lista Spotify. Accetta una coppia Nome, URL oppure una lista di coppie.")
   public void SetListaSpotify(YailList lista) { setActionList("spotify",lista); }
+
+  // Alternative API: register one item at a time, without YailList.
+  private void addActionItem(String category, String name, String url) {
+    String n = name == null ? "" : name.trim();
+    String u = url == null ? "" : url.trim();
+    if (n.length() == 0 || u.length() == 0) {
+      QuandoErrore("CONTENUTO_NON_VALIDO", "Nome e URL non possono essere vuoti.");
+      return;
+    }
+    if (!(u.startsWith("http://") || u.startsWith("https://"))) {
+      QuandoErrore("URL_NON_VALIDO", "Sono accettati URL http:// e https://.");
+      return;
+    }
+    LinkedHashMap<String,String> items = actionLists.get(category);
+    if (items == null) {
+      items = new LinkedHashMap<String,String>();
+      actionLists.put(category, items);
+    }
+    items.put(n, u);
+    render();
+  }
+
+  private void clearActionItems(String category) {
+    actionLists.put(category, new LinkedHashMap<String,String>());
+    render();
+  }
+
+  @SimpleFunction(description="Aggiunge una voce Images usando direttamente Nome e URL, senza liste.")
+  public void AggiungiImmagine(String nome, String url) { addActionItem("image", nome, url); }
+  @SimpleFunction(description="Aggiunge una voce Links usando direttamente Nome e URL, senza liste.")
+  public void AggiungiLink(String nome, String url) { addActionItem("link", nome, url); }
+  @SimpleFunction(description="Aggiunge una voce YouTube usando direttamente Nome e URL, senza liste.")
+  public void AggiungiYouTube(String nome, String url) { addActionItem("youtube", nome, url); }
+  @SimpleFunction(description="Aggiunge una voce Spotify usando direttamente Nome e URL, senza liste.")
+  public void AggiungiSpotify(String nome, String url) { addActionItem("spotify", nome, url); }
+
+  @SimpleFunction(description="Svuota la lista Images.")
+  public void CancellaListaImages() { clearActionItems("image"); }
+  @SimpleFunction(description="Svuota la lista Links.")
+  public void CancellaListaLinks() { clearActionItems("link"); }
+  @SimpleFunction(description="Svuota la lista YouTube.")
+  public void CancellaListaYouTube() { clearActionItems("youtube"); }
+  @SimpleFunction(description="Svuota la lista Spotify.")
+  public void CancellaListaSpotify() { clearActionItems("spotify"); }
 
   @SimpleFunction(description="Apre il popup per associare una nuova azione al pin selezionato.")
   public void AssociaAzioneAlPinSelezionato() {
