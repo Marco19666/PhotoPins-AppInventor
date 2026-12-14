@@ -123,11 +123,15 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
   }
 
   @SimpleFunction(description="Elimina il pin selezionato.")
-  public boolean EliminaPinSelezionato() {
+  public void EliminaPinSelezionato() {
     if (selectedPinId.length() == 0 || !pins.containsKey(selectedPinId)) {
-      selectedPinId = ""; QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare."); return false;
+      selectedPinId = "";
+      QuandoErrore("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare.");
+      return;
     }
-    pins.remove(selectedPinId); selectedPinId = ""; render(); return true;
+    pins.remove(selectedPinId);
+    selectedPinId = "";
+    render();
   }
 
   @SimpleFunction(description="Elimina tutti i pin.")
