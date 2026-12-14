@@ -31,7 +31,7 @@ import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 9,
+  version = 10,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -142,6 +142,20 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     LinkedHashMap<String,String> parsed = new LinkedHashMap<String,String>();
     if (values != null) {
       Object[] rows = values.toArray();
+      // App Inventor users commonly pass one flat make-a-list block:
+      // [name, url]. Also accept a flat alternating list:
+      // [name1, url1, name2, url2]. Nested [ [name,url], ... ] remains supported.
+      if (rows.length > 0 && !(rows[0] instanceof YailList)
+          && !(rows[0] instanceof List<?>) && !(rows[0] instanceof Object[])) {
+        if (rows.length < 2 || rows.length % 2 != 0) {
+          QuandoErrore("LISTA_NON_VALIDA","Usa una coppia Nome, URL oppure una lista di coppie Nome, URL."); return;
+        }
+        Object[] flatRows = new Object[rows.length / 2];
+        for (int i = 0; i < rows.length; i += 2) {
+          flatRows[i / 2] = new Object[] { rows[i], rows[i + 1] };
+        }
+        rows = flatRows;
+      }
       for (Object row : rows) {
         Object[] pair;
         if (row instanceof YailList) {
@@ -165,13 +179,13 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     render();
   }
 
-  @SimpleFunction(description="Imposta la lista Images. Ogni elemento è una coppia [Nome, URL].")
+  @SimpleFunction(description="Imposta la lista Images. Accetta una coppia Nome, URL oppure una lista di coppie.")
   public void SetListaImages(YailList lista) { setActionList("image",lista); }
-  @SimpleFunction(description="Imposta la lista Links. Ogni elemento è una coppia [Nome, URL].")
+  @SimpleFunction(description="Imposta la lista Links. Accetta una coppia Nome, URL oppure una lista di coppie.")
   public void SetListaLinks(YailList lista) { setActionList("link",lista); }
-  @SimpleFunction(description="Imposta la lista YouTube. Ogni elemento è una coppia [Nome, URL].")
+  @SimpleFunction(description="Imposta la lista YouTube. Accetta una coppia Nome, URL oppure una lista di coppie.")
   public void SetListaYouTube(YailList lista) { setActionList("youtube",lista); }
-  @SimpleFunction(description="Imposta la lista Spotify. Ogni elemento è una coppia [Nome, URL].")
+  @SimpleFunction(description="Imposta la lista Spotify. Accetta una coppia Nome, URL oppure una lista di coppie.")
   public void SetListaSpotify(YailList lista) { setActionList("spotify",lista); }
 
   @SimpleFunction(description="Apre il popup per associare una nuova azione al pin selezionato.")
