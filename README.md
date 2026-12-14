@@ -20,8 +20,13 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 - `ModificaPinSelezionato(colore, dimensione)`
 - `EliminaPinSelezionato()`
 - `CancellaPin()`
-- `NumeroPin()`
-- `EsportaProgetto()`, `CaricaProgetto(json)`
+- `EsportaProgetto()`: **Metodo**, restituisce una stringa JSON.
+- `ImportaProgetto(json)`: **Metodo**, importa immagine, adattamento e pin da una stringa JSON esportata.
+- `CaricaProgetto(json)`: alias mantenuto per compatibilità con i vecchi progetti.
+
+## Proprietà
+
+- `NumeroPin`: **Proprietà** di sola lettura, restituisce il numero di pin presenti.
 
 ## Eventi
 
