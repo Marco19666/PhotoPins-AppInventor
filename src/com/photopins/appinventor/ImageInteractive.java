@@ -29,7 +29,7 @@ import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 6,
+  version = 7,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -157,6 +157,40 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     if(p==null){QuandoErrore("PIN_NON_TROVATO","ID del pin non trovato.");return;}
     if(testo==null || testo.trim().length()==0){QuandoErrore("TESTO_VUOTO","Inserisci il testo della vignetta.");return;}
     p.actionType="bubble"; p.actionTitle=""; p.actionContent=testo; render();
+  }
+
+  @SimpleFunction(description="Apre il popup per associare una nuova azione al pin selezionato.")
+  public void AssociaAzioneAlPinSelezionato() {
+    PinData p=pins.get(selectedPinId);
+    if(p==null){QuandoErrore("NESSUN_PIN_SELEZIONATO","Seleziona prima un pin.");return;}
+    if(p.actionType!=null && p.actionType.length()>0){QuandoErrore("AZIONE_GIA_PRESENTE","Il pin ha già un'azione. Usa ModificaAzionePinSelezionato.");return;}
+    apriEditorAzione(false);
+  }
+
+  @SimpleFunction(description="Apre il popup precompilato per modificare l'azione del pin selezionato.")
+  public void ModificaAzionePinSelezionato() {
+    PinData p=pins.get(selectedPinId);
+    if(p==null){QuandoErrore("NESSUN_PIN_SELEZIONATO","Seleziona prima un pin.");return;}
+    if(p.actionType==null || p.actionType.length()==0){QuandoErrore("AZIONE_NON_PRESENTE","Il pin non ha un'azione. Usa AssociaAzioneAlPinSelezionato.");return;}
+    apriEditorAzione(true);
+  }
+
+  private void apriEditorAzione(final boolean modifica) {
+    if(webView==null){QuandoErrore("WEBVIEWER_NON_VALIDO","Collega prima il WebViewer.");return;}
+    form.runOnUiThread(new Runnable(){public void run(){
+      if(webView!=null)webView.evaluateJavascript("openActionEditor("+(modifica?"true":"false")+")",null);
+    }});
+  }
+
+  private void salvaAzioneDalPopup(String type,String title,String content) {
+    PinData p=pins.get(selectedPinId);
+    if(p==null){QuandoErrore("NESSUN_PIN_SELEZIONATO","Il pin selezionato non è più disponibile.");return;}
+    if(!"text".equals(type)&&!"image".equals(type)&&!"bubble".equals(type)){QuandoErrore("TIPO_AZIONE_NON_VALIDO","Tipo di azione non valido.");return;}
+    if(content==null||content.trim().length()==0){QuandoErrore("CONTENUTO_AZIONE_VUOTO","Inserisci il contenuto dell'azione.");return;}
+    p.actionType=type;
+    p.actionTitle="text".equals(type)&&title!=null?title:"";
+    p.actionContent="image".equals(type)?normalizeSource(content.trim()):content;
+    render();
   }
 
   @SimpleFunction(description="Rimuove l'azione associata al pin indicato.")
@@ -370,6 +404,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     }
     @JavascriptInterface public void onPinMoved(final String id, final double x, final double y) {
       form.runOnUiThread(new Runnable(){public void run(){aggiornaPosizionePin(id,x,y);}});
+    }
+    @JavascriptInterface public void onSaveAction(final String type,final String title,final String content) {
+      form.runOnUiThread(new Runnable(){public void run(){salvaAzioneDalPopup(type,title,content);}});
     }
     @JavascriptInterface public void onImageLoaded() {
       form.runOnUiThread(new Runnable(){public void run(){QuandoImmagineCaricata();}});
