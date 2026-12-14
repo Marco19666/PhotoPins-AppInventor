@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @DesignerComponent(
-  version = 1,
+  version = 2,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
