@@ -45,6 +45,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     String color;
     int size;
     boolean visible;
+    String actionType = "";
+    String actionTitle = "";
+    String actionContent = "";
     PinData(String id, double x, double y, String color, int size, boolean visible) {
       this.id=id; this.x=x; this.y=y; this.color=color; this.size=size; this.visible=visible;
     }
@@ -122,6 +125,37 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     p.color=colore; p.size=dimensione; render();
   }
 
+  @SimpleFunction(description="Associa un testo a un pin usando il suo ID, ricevuto da QuandoPinSelezionato.")
+  public void AssociaTestoAlPin(String id, String titolo, String testo) {
+    PinData p=pins.get(id);
+    if(p==null){QuandoErrore("PIN_NON_TROVATO","ID del pin non trovato.");return;}
+    if(testo==null || testo.trim().length()==0){QuandoErrore("TESTO_VUOTO","Inserisci il testo da mostrare.");return;}
+    p.actionType="text"; p.actionTitle=titolo==null?"":titolo; p.actionContent=testo; render();
+  }
+
+  @SimpleFunction(description="Associa un'immagine a un pin usando il suo ID. Accetta URL, URI o percorso asset.")
+  public void AssociaImmagineAlPin(String id, String percorsoImmagine) {
+    PinData p=pins.get(id);
+    if(p==null){QuandoErrore("PIN_NON_TROVATO","ID del pin non trovato.");return;}
+    if(percorsoImmagine==null || percorsoImmagine.trim().length()==0){QuandoErrore("IMMAGINE_NON_VALIDA","Percorso immagine vuoto.");return;}
+    p.actionType="image"; p.actionTitle=""; p.actionContent=normalizeSource(percorsoImmagine.trim()); render();
+  }
+
+  @SimpleFunction(description="Associa una vignetta con testo a un pin usando il suo ID.")
+  public void AssociaVignettaAlPin(String id, String testo) {
+    PinData p=pins.get(id);
+    if(p==null){QuandoErrore("PIN_NON_TROVATO","ID del pin non trovato.");return;}
+    if(testo==null || testo.trim().length()==0){QuandoErrore("TESTO_VUOTO","Inserisci il testo della vignetta.");return;}
+    p.actionType="bubble"; p.actionTitle=""; p.actionContent=testo; render();
+  }
+
+  @SimpleFunction(description="Rimuove l'azione associata al pin indicato.")
+  public void RimuoviAzioneDalPin(String id) {
+    PinData p=pins.get(id);
+    if(p==null){QuandoErrore("PIN_NON_TROVATO","ID del pin non trovato.");return;}
+    p.actionType=""; p.actionTitle=""; p.actionContent=""; render();
+  }
+
   @SimpleFunction(description="Elimina il pin selezionato.")
   public void EliminaPinSelezionato() {
     if (selectedPinId.length() == 0 || !pins.containsKey(selectedPinId)) {
@@ -147,7 +181,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
       JSONArray array=new JSONArray();
       for (PinData p:pins.values()) {
         JSONObject o=new JSONObject(); o.put("id",p.id); o.put("x",p.x); o.put("y",p.y);
-        o.put("color",p.color); o.put("size",p.size); o.put("visible",p.visible); array.put(o);
+        o.put("color",p.color); o.put("size",p.size); o.put("visible",p.visible);
+        o.put("actionType",p.actionType); o.put("actionTitle",p.actionTitle); o.put("actionContent",p.actionContent); array.put(o);
       }
       root.put("pins",array); return root.toString();
     } catch(Exception e) { QuandoErrore("ESPORTAZIONE_FALLITA",e.getMessage()); return ""; }
@@ -168,7 +203,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
         String id=o.getString("id"), color=o.optString("color",defaultPinColor);
         double x=o.getDouble("x"), y=o.getDouble("y"); int size=o.optInt("size",defaultPinSize);
         if (!validId(id)||!validPosition(x,y)||!isColor(color)||size<6||size>100) throw new Exception("Dati pin non validi.");
-        loaded.put(id,new PinData(id,x,y,color,size,o.optBoolean("visible",true)));
+        PinData pin=new PinData(id,x,y,color,size,o.optBoolean("visible",true));
+        pin.actionType=o.optString("actionType",""); pin.actionTitle=o.optString("actionTitle","");
+        pin.actionContent=o.optString("actionContent",""); loaded.put(id,pin);
       }
       imageSource=newImage; fitMode=newFit; pins.clear(); pins.putAll(loaded); selectedPinId=""; render(); QuandoProgettoCaricato();
     } catch(Exception e) { QuandoErrore("PROGETTO_NON_VALIDO",e.getMessage()==null?"JSON non valido.":e.getMessage()); }
@@ -224,7 +261,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     for(PinData p:pins.values()) {
       if(!first)data.append(","); first=false;
       data.append("{id:'").append(jsEscape(p.id)).append("',x:").append(p.x).append(",y:").append(p.y)
-        .append(",color:'").append(p.color).append("',size:").append(p.size).append(",visible:").append(p.visible).append("}");
+        .append(",color:'").append(p.color).append("',size:").append(p.size).append(",visible:").append(p.visible)
+        .append(",actionType:'").append(jsEscape(p.actionType)).append("',actionTitle:'").append(jsEscape(p.actionTitle))
+        .append("',actionContent:'").append(jsEscape(p.actionContent)).append("'}");
     }
     data.append("]");
     StringBuilder h=new StringBuilder();
@@ -233,14 +272,19 @@ public class ImageInteractive extends AndroidNonvisibleComponent {
     h.append("#stage{position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}");
     h.append("#photo{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:").append(fitMode).append("}");
     h.append("#pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 2px 8px #0009;pointer-events:auto;padding:0;cursor:pointer;touch-action:none;user-select:none}");
-    h.append("#empty{color:#fff;text-align:center;padding:24px}</style></head><body><div id='stage'>");
+    h.append("#empty{color:#fff;text-align:center;padding:24px}");
+    h.append("#actionShade{display:none;position:absolute;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:22px}");
+    h.append("#actionCard{position:relative;max-width:92%;max-height:88%;overflow:auto;background:white;color:#222;border-radius:16px;padding:18px;box-shadow:0 8px 30px #0008}");
+    h.append("#actionCard h3{margin:0 34px 10px 0;font-size:19px}#actionCard p{white-space:pre-wrap;margin:0;font-size:16px;line-height:1.4}");
+    h.append("#actionCard img{display:block;max-width:100%;max-height:65vh;object-fit:contain;border-radius:8px}#actionClose{position:absolute;right:9px;top:7px;border:0;background:#eee;border-radius:50%;width:30px;height:30px;font-size:20px}");
+    h.append("#actionCard.bubble{border:3px solid #222;border-radius:22px}#actionCard.bubble:after{content:'';position:absolute;bottom:-13px;left:28px;width:22px;height:22px;background:white;border-right:3px solid #222;border-bottom:3px solid #222;transform:rotate(45deg)}</style></head><body><div id='stage'>");
     if(imageSource.length()>0) h.append("<img id='photo' src='").append(safeImage).append("' alt='Immagine interattiva'>");
     else h.append("<div id='empty'>Seleziona un'immagine con il blocco ImpostaImmagine.</div>");
-    h.append("<div id='pins'></div></div><script>");
+    h.append("<div id='pins'></div><div id='actionShade' onclick='closeAction(event)'><div id='actionCard' onclick='event.stopPropagation()'><button id='actionClose' onclick='closeAction(event)'>×</button><h3 id='actionTitle'></h3><div id='actionBody'></div></div></div></div><script>");
     h.append("const pinData=").append(data).append(";const fit='").append(fitMode).append("';");
-    h.append("function imageGeometry(){const img=document.getElementById('photo');const stage=document.getElementById('stage');if(!img||!img.naturalWidth||!stage)return null;const ir=img.getBoundingClientRect(),sr=stage.getBoundingClientRect();const w=ir.width,h=ir.height,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}return {left:ir.left-sr.left,top:ir.top-sr.top,rw:rw,rh:rh,ox:(w-rw)/2,oy:(h-rh)/2,stage:sr};}function coords(cx,cy){const g=imageGeometry();if(!g)return null;const px=cx-g.stage.left-g.left-g.ox,py=cy-g.stage.top-g.top-g.oy;if(px<0||py<0||px>g.rw||py>g.rh)return null;return {x:Math.max(0,Math.min(100,px/g.rw*100)),y:Math.max(0,Math.min(100,py/g.rh*100))};}function layout(){const layer=document.getElementById('pins');const g=imageGeometry();if(!g)return;layer.innerHTML='';");
+    h.append("function closeAction(e){if(e)e.stopPropagation();document.getElementById('actionShade').style.display='none';}function showAction(p){if(!p.actionType)return;const shade=document.getElementById('actionShade'),card=document.getElementById('actionCard'),title=document.getElementById('actionTitle'),body=document.getElementById('actionBody');title.textContent=p.actionTitle||'';body.innerHTML='';card.className='';if(p.actionType==='image'){const im=document.createElement('img');im.src=p.actionContent;im.alt='Immagine associata al pin';body.appendChild(im);}else{const para=document.createElement('p');para.textContent=p.actionContent;if(p.actionType==='bubble')card.className='bubble';body.appendChild(para);}shade.style.display='flex';}function imageGeometry(){const img=document.getElementById('photo');const stage=document.getElementById('stage');if(!img||!img.naturalWidth||!stage)return null;const ir=img.getBoundingClientRect(),sr=stage.getBoundingClientRect();const w=ir.width,h=ir.height,iw=img.naturalWidth,ih=img.naturalHeight;let rw=w,rh=h;if(fit!=='fill'){const s=fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);rw=iw*s;rh=ih*s;}return {left:ir.left-sr.left,top:ir.top-sr.top,rw:rw,rh:rh,ox:(w-rw)/2,oy:(h-rh)/2,stage:sr};}function coords(cx,cy){const g=imageGeometry();if(!g)return null;const px=cx-g.stage.left-g.left-g.ox,py=cy-g.stage.top-g.top-g.oy;if(px<0||py<0||px>g.rw||py>g.rh)return null;return {x:Math.max(0,Math.min(100,px/g.rw*100)),y:Math.max(0,Math.min(100,py/g.rh*100))};}function layout(){const layer=document.getElementById('pins');const g=imageGeometry();if(!g)return;layer.innerHTML='';");
 
-    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.addEventListener('click',e=>e.stopPropagation());b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;function place(x,y){const g=imageGeometry();if(g){b.style.left=(g.left+g.ox+g.rw*x/100)+'px';b.style.top=(g.top+g.oy+g.rh*y/100)+'px';}}place(p.x,p.y);let lastPosition={x:p.x,y:p.y};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dragging=b;lastPosition={x:p.x,y:p.y};b.setPointerCapture(e.pointerId);if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id,p.x,p.y)});b.addEventListener('pointermove',e=>{if(dragging!==b)return;const q=coords(e.clientX,e.clientY);if(q){lastPosition=q;place(q.x,q.y);}});function finishDrag(e){if(dragging!==b)return;const q=coords(e.clientX,e.clientY);if(q)lastPosition=q;dragging=null;if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinMoved(p.id,lastPosition.x,lastPosition.y);}b.addEventListener('pointerup',finishDrag);b.addEventListener('pointercancel',finishDrag);layer.appendChild(b);});}");
+    h.append("pinData.forEach(p=>{if(!p.visible)return;const b=document.createElement('button');b.className='pin';b.addEventListener('click',e=>e.stopPropagation());b.title=p.id;b.style.width=p.size+'px';b.style.height=p.size+'px';b.style.background=p.color;function place(x,y){const g=imageGeometry();if(g){b.style.left=(g.left+g.ox+g.rw*x/100)+'px';b.style.top=(g.top+g.oy+g.rh*y/100)+'px';}}place(p.x,p.y);let lastPosition={x:p.x,y:p.y};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dragging=b;lastPosition={x:p.x,y:p.y};b.setPointerCapture(e.pointerId);if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinClick(p.id,p.x,p.y);showAction(p)});b.addEventListener('pointermove',e=>{if(dragging!==b)return;const q=coords(e.clientX,e.clientY);if(q){lastPosition=q;place(q.x,q.y);}});function finishDrag(e){if(dragging!==b)return;const q=coords(e.clientX,e.clientY);if(q)lastPosition=q;dragging=null;if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPinMoved(p.id,lastPosition.x,lastPosition.y);}b.addEventListener('pointerup',finishDrag);b.addEventListener('pointercancel',finishDrag);layer.appendChild(b);});}");
     h.append("document.getElementById('stage').addEventListener('click',function(e){const q=coords(e.clientX,e.clientY);if(!q)return;if(window.ImageInteractiveBridge)ImageInteractiveBridge.onPhotoTap(q.x,q.y);});");
     h.append("const img=document.getElementById('photo');if(img){img.onload=()=>{layout();if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageLoaded()};img.onerror=()=>{if(window.ImageInteractiveBridge)ImageInteractiveBridge.onImageError('Impossibile caricare l’immagine.');};}");
     h.append("window.addEventListener('resize',layout);setTimeout(layout,100);</script></body></html>");
