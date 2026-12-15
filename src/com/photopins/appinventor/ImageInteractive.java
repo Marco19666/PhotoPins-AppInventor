@@ -36,7 +36,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @DesignerComponent(
-  version = 29,
+  version = 30,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -48,7 +48,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   private WebView webView;
   private String imageSource = "";
   private String fitMode = "contain";
-  private String defaultPinColor = "#E53935";
+  private String defaultPinColor = "#FFFFFF";
   private int defaultPinSize = 18;
   private long nextPinSequence = 1;
   private String selectedPinId = "";
@@ -120,15 +120,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     render();
   }
 
-  @SimpleFunction(description="Imposta il colore esadecimale e la dimensione predefiniti dei nuovi pin.")
-  public void ImpostaStilePinPredefinito(String colore, int dimensione) {
-    if (!isColor(colore) || dimensione < 6 || dimensione > 100) {
-      QuandoErrore("STILE_NON_VALIDO", "Colore esadecimale non valido o dimensione fuori dall'intervallo 6-100 dp.");
-      return;
-    }
-    defaultPinColor = colore;
-    defaultPinSize = dimensione;
-  }
+
 
   @SimpleFunction(description="Attiva o disattiva la modalità di inserimento dei pin. Disattivata all'avvio.")
   public void ModalitaInserimentoPin(boolean attiva) { insertionMode = attiva; }
