@@ -36,7 +36,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @DesignerComponent(
-  version = 32,
+  version = 33,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
