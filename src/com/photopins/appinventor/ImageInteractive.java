@@ -500,6 +500,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     return h.toString();
   }
 
+  private String escapeHtml(String s) { return s.replace("&","&amp;").replace("\"","&quot;").replace("'","&#39;").replace("<","&lt;").replace(">","&gt;"); }
+  private String jsEscape(String s) { return s.replace("\\","\\\\").replace("'","\\'").replace("\n"," ").replace("\r"," "); }
+
   private void scaricaPdf(final String pinId, final String pdfUrl) {
     Thread worker = new Thread(new Runnable() {
       public void run() {
