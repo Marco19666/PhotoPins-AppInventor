@@ -2,6 +2,8 @@ package com.photopins.appinventor;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ClipboardManager;
+import android.content.ClipData;
 import android.net.Uri;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -34,7 +36,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @DesignerComponent(
-  version = 28,
+  version = 29,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -317,6 +319,23 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       return "";
     }
   }
+
+  @SimpleFunction(description="Copia negli appunti Android il codice HTML completo generato per l'immagine interattiva.")
+  public void SalvaHTMLToClipboard() {
+    try {
+      String html = buildHtml();
+      ClipboardManager clipboard = (ClipboardManager) form.getSystemService(Activity.CLIPBOARD_SERVICE);
+      if (clipboard == null) throw new Exception("Servizio appunti non disponibile.");
+      ClipData clip = ClipData.newPlainText("HTML immagine interattiva", html);
+      clipboard.setPrimaryClip(clip);
+      QuandoHTMLCopiato();
+    } catch (Exception e) {
+      QuandoErroreEsportazione("COPIA_HTML_FALLITA", e.getMessage()==null?"Impossibile copiare l'HTML negli appunti.":e.getMessage());
+    }
+  }
+
+  @SimpleEvent(description="Si verifica quando il codice HTML è stato copiato negli appunti Android.")
+  public void QuandoHTMLCopiato() { EventDispatcher.dispatchEvent(this, "QuandoHTMLCopiato"); }
 
   @SimpleFunction(description="Apre il selettore Android per salvare l'HTML generato come file .html. Se il nome è vuoto usa immagine_interattiva.html.")
   public void SalvaHTML() {
