@@ -25,6 +25,9 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 - `CaricaProgetto(json)`: alias mantenuto per compatibilità con i vecchi progetti.
 - `AggiungiLink(url)`, `AggiungiImmagine(url)`, `AggiungiYouTube(url)`, `AggiungiSpotify(url)`: aggiungono un URL alla rispettiva categoria. Ripetere il blocco per aggiungere più contenuti; ogni chiamata aggiunge una voce senza cancellare le precedenti.
 - `CancellaListaLinks()`, `CancellaListaImages()`, `CancellaListaYouTube()`, `CancellaListaSpotify()`: svuotano la rispettiva categoria.
+- `AggiungiMappa(url)`, `AggiungiPDF(url)`, `AggiungiPanoramica(url)`, `AggiungiModello3D(url)`: aggiungono rispettivamente una mappa incorporabile, un PDF, una foto panoramica sferica 360° o un modello 3D. Ripetere il blocco per aggiungere più voci.
+- `CancellaListaMappe()`, `CancellaListaPDF()`, `CancellaListaPanoramiche()`, `CancellaListaModelli3D()`: svuotano le rispettive categorie.
+- Le azioni si associano e modificano con `AssociaAzioneAlPinSelezionato()` e `ModificaAzionePinSelezionato()`. Per YouTube usare URL video standard o youtu.be; per le mappe è preferibile un URL Google Maps Embed. Il PDF deve essere raggiungibile via HTTP/HTTPS; la visualizzazione dipende dal supporto PDF della WebView. Le panoramiche devono essere immagini equirettangolari 360° (rapporto 2:1). I modelli GLB/GLTF sono visualizzati nel visualizzatore 3D; il formato 3MF richiede conversione in GLB/GLTF nella versione attuale.
 
 ## Proprietà
 
