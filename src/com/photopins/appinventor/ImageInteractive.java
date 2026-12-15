@@ -29,7 +29,7 @@ import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 14,
+  version = 15,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -164,8 +164,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
 
   @SimpleFunction(description="Aggiunge una voce Images usando direttamente Nome e URL, senza liste.")
   public void AggiungiImmagine(String nome, String url) { addActionItem("image", nome, url); }
-  @SimpleFunction(description="Aggiunge una voce Links usando direttamente Nome e URL, senza liste.")
-  public void AggiungiLink(String nome, String url) { addActionItem("link", nome, url); }
+  @SimpleFunction(description="Aggiunge un URL alla categoria Links. Per questa prova minimale basta un solo parametro.")
+  public void AggiungiLink(String url) { addActionItem("link", url, url); }
   @SimpleFunction(description="Aggiunge una voce YouTube usando direttamente Nome e URL, senza liste.")
   public void AggiungiYouTube(String nome, String url) { addActionItem("youtube", nome, url); }
   @SimpleFunction(description="Aggiunge una voce Spotify usando direttamente Nome e URL, senza liste.")
