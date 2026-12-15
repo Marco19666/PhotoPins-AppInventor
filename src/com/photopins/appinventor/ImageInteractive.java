@@ -36,7 +36,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 @DesignerComponent(
-  version = 33,
+  version = 34,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -454,7 +454,12 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
         try {
           content=downloadPdfForExport(content);
         } catch(Exception e) {
-          throw new RuntimeException("Impossibile incorporare il PDF del pin " + p.id + ": " + (e.getMessage()==null?"errore di download":e.getMessage()));
+          // Il PDF non incorporato resta come URL: non bloccare esportazione, salvataggio o clipboard.
+          content=p.actionContent;
+          QuandoErroreEsportazione("PDF_NON_INCORPORATO",
+            "Il PDF del pin " + p.id + " non è stato incorporato nell'HTML: " +
+            (e.getMessage()==null?"errore di download":e.getMessage()) +
+            ". L'HTML viene comunque generato; il PDF esterno potrebbe richiedere accesso CORS.");
         }
       }
       data.append("{id:'").append(jsEscape(p.id)).append("',x:").append(p.x).append(",y:").append(p.y)
@@ -509,6 +514,25 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   }
 
   private String downloadPdfForExport(String pdfUrl) throws Exception {
+    final String requestedUrl = pdfUrl;
+    java.util.concurrent.FutureTask<String> task = new java.util.concurrent.FutureTask<String>(
+      new java.util.concurrent.Callable<String>() {
+        public String call() throws Exception { return downloadPdfForExportNow(requestedUrl); }
+      });
+    Thread worker = new Thread(task, "PhotoPins-PDF-Export");
+    worker.start();
+    try {
+      return task.get();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new Exception("Download PDF interrotto.");
+    } catch (java.util.concurrent.ExecutionException e) {
+      Throwable cause=e.getCause();
+      throw new Exception(cause==null?"Errore durante il download PDF.":cause.getMessage());
+    }
+  }
+
+  private String downloadPdfForExportNow(String pdfUrl) throws Exception {
     if (pdfUrl == null || pdfUrl.trim().length() == 0) throw new Exception("URL PDF vuoto.");
     URL url = new URL(pdfUrl.trim());
     if (!"https".equalsIgnoreCase(url.getProtocol()) && !"http".equalsIgnoreCase(url.getProtocol())) {
