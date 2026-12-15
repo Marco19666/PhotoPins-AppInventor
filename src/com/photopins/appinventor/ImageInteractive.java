@@ -18,7 +18,6 @@ import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
 import com.google.appinventor.components.runtime.ComponentContainer;
 import com.google.appinventor.components.runtime.EventDispatcher;
 import com.google.appinventor.components.runtime.WebViewer;
-import com.google.appinventor.components.runtime.util.YailList;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.LinkedHashMap;
@@ -30,7 +29,7 @@ import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 16,
+  version = 17,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -163,30 +162,14 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     render();
   }
 
-  @SimpleFunction(description="Aggiunge una voce Images usando direttamente Nome e URL, senza liste.")
-  public void AggiungiImmagine(String nome, String url) { addActionItem("image", nome, url); }
-  @SimpleFunction(description="Aggiunge un URL alla categoria Links. Per questa prova minimale basta un solo parametro.")
+  @SimpleFunction(description="Aggiunge un URL immagine alla categoria Images. Ogni chiamata aggiunge una voce.")
+  public void AggiungiImmagine(String url) { addActionItem("image", url, url); }
+  @SimpleFunction(description="Aggiunge un URL alla categoria Links. Ogni chiamata aggiunge una voce.")
   public void AggiungiLink(String url) { addActionItem("link", url, url); }
-
-  @SimpleFunction(description="Imposta la lista Links usando una lista App Inventor semplice contenente solo URL http/https. Sostituisce la lista precedente.")
-  public void ImpostaListaLinks(YailList lista) {
-    if (lista == null) { QuandoErrore("LISTA_NON_VALIDA", "La lista Links è vuota o non valida."); return; }
-    Object[] values = lista.toArray();
-    LinkedHashMap<String,String> items = new LinkedHashMap<String,String>();
-    for (int i = 0; i < values.length; i++) {
-      Object value = values[i];
-      String url = value == null ? "" : value.toString().trim();
-      if (url.length() == 0) { QuandoErrore("LISTA_NON_VALIDA", "URL vuoto alla posizione " + (i + 1) + "."); return; }
-      if (!(url.startsWith("http://") || url.startsWith("https://"))) { QuandoErrore("URL_NON_VALIDO", "URL non valido alla posizione " + (i + 1) + ". Usa http:// o https://."); return; }
-      items.put(url, url);
-    }
-    actionLists.put("link", items);
-    render();
-  }
-  @SimpleFunction(description="Aggiunge una voce YouTube usando direttamente Nome e URL, senza liste.")
-  public void AggiungiYouTube(String nome, String url) { addActionItem("youtube", nome, url); }
-  @SimpleFunction(description="Aggiunge una voce Spotify usando direttamente Nome e URL, senza liste.")
-  public void AggiungiSpotify(String nome, String url) { addActionItem("spotify", nome, url); }
+  @SimpleFunction(description="Aggiunge un URL YouTube alla categoria YouTube. Ogni chiamata aggiunge una voce.")
+  public void AggiungiYouTube(String url) { addActionItem("youtube", url, url); }
+  @SimpleFunction(description="Aggiunge un URL Spotify alla categoria Spotify. Ogni chiamata aggiunge una voce.")
+  public void AggiungiSpotify(String url) { addActionItem("spotify", url, url); }
 
   @SimpleFunction(description="Svuota la lista Images.")
   public void CancellaListaImages() { clearActionItems("image"); }
