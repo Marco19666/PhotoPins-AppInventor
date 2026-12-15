@@ -23,15 +23,13 @@ import org.json.JSONObject;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.List;
-import com.google.appinventor.components.runtime.util.YailList;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.BufferedWriter;
 import java.nio.charset.Charset;
 
 @DesignerComponent(
-  version = 12,
+  version = 13,
   description = "Crea immagini interattive con pin tramite un WebViewer standard di App Inventor.",
   category = ComponentCategory.EXTENSION,
   nonVisible = true
@@ -138,57 +136,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     p.color=colore; p.size=dimensione; render();
   }
 
-  private void setActionList(String category, YailList values) {
-    LinkedHashMap<String,String> parsed = new LinkedHashMap<String,String>();
-    if (values != null) {
-      Object[] rows = values.toArray();
-      // App Inventor users commonly pass one flat make-a-list block:
-      // [name, url]. Also accept a flat alternating list:
-      // [name1, url1, name2, url2]. Nested [ [name,url], ... ] remains supported.
-      if (rows.length > 0 && !(rows[0] instanceof YailList)
-          && !(rows[0] instanceof List<?>) && !(rows[0] instanceof Object[])) {
-        if (rows.length < 2 || rows.length % 2 != 0) {
-          QuandoErrore("LISTA_NON_VALIDA","Usa una coppia Nome, URL oppure una lista di coppie Nome, URL."); return;
-        }
-        Object[] flatRows = new Object[rows.length / 2];
-        for (int i = 0; i < rows.length; i += 2) {
-          flatRows[i / 2] = new Object[] { rows[i], rows[i + 1] };
-        }
-        rows = flatRows;
-      }
-      for (Object row : rows) {
-        Object[] pair;
-        if (row instanceof YailList) {
-          pair = ((YailList) row).toArray();
-        } else if (row instanceof List<?>) {
-          pair = ((List<?>) row).toArray();
-        } else if (row instanceof Object[]) {
-          pair = (Object[]) row;
-        } else {
-          QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve essere una coppia [Nome, URL]."); return;
-        }
-        if (pair.length < 2) { QuandoErrore("LISTA_NON_VALIDA","Ogni elemento deve contenere Nome e URL."); return; }
-        String name = String.valueOf(pair[0]).trim();
-        String url = String.valueOf(pair[1]).trim();
-        if (name.length()==0 || url.length()==0) { QuandoErrore("LISTA_NON_VALIDA","Nome e URL non possono essere vuoti."); return; }
-        if (!(url.startsWith("http://") || url.startsWith("https://"))) { QuandoErrore("URL_NON_VALIDO","Sono accettati URL http:// e https://."); return; }
-        parsed.put(name,url);
-      }
-    }
-    actionLists.put(category,parsed);
-    render();
-  }
-
-  @SimpleFunction(description="Imposta la lista Images. Accetta una coppia Nome, URL oppure una lista di coppie.")
-  public void SetListaImages(YailList lista) { setActionList("image",lista); }
-  @SimpleFunction(description="Imposta la lista Links. Accetta una coppia Nome, URL oppure una lista di coppie.")
-  public void SetListaLinks(YailList lista) { setActionList("link",lista); }
-  @SimpleFunction(description="Imposta la lista YouTube. Accetta una coppia Nome, URL oppure una lista di coppie.")
-  public void SetListaYouTube(YailList lista) { setActionList("youtube",lista); }
-  @SimpleFunction(description="Imposta la lista Spotify. Accetta una coppia Nome, URL oppure una lista di coppie.")
-  public void SetListaSpotify(YailList lista) { setActionList("spotify",lista); }
-
-  // Alternative API: register one item at a time, without YailList.
+  // Registra una voce alla volta usando nome e URL separati.
   private void addActionItem(String category, String name, String url) {
     String n = name == null ? "" : name.trim();
     String u = url == null ? "" : url.trim();
