@@ -23,6 +23,8 @@ Estensione Java non visibile che visualizza una fotografia interattiva dentro un
 - `EsportaProgetto()`: **Metodo**, restituisce una stringa JSON.
 - `ImportaProgetto(json)`: **Metodo**, importa immagine, adattamento e pin da una stringa JSON esportata.
 - `CaricaProgetto(json)`: alias mantenuto per compatibilità con i vecchi progetti.
+- `AggiungiLink(url)`, `AggiungiImmagine(url)`, `AggiungiYouTube(url)`, `AggiungiSpotify(url)`: aggiungono un URL alla rispettiva categoria. Ripetere il blocco per aggiungere più contenuti; ogni chiamata aggiunge una voce senza cancellare le precedenti.
+- `CancellaListaLinks()`, `CancellaListaImages()`, `CancellaListaYouTube()`, `CancellaListaSpotify()`: svuotano la rispettiva categoria.
 
 ## Proprietà
 
