@@ -2,7 +2,7 @@ name: Build PhotoPins AIX
 
 on:
   push:
-    branches: [ master, candidate-1 ]
+    branches: [ master, candidate-1, candidate-1-diagnostic ]
   workflow_dispatch:
 
 jobs:
