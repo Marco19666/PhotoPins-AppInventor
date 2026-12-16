@@ -342,7 +342,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleEvent(description="Fires when the HTML file has been saved. Returns the URI of the created document.")
   public void WhenHTMLSaved(String uri) { EventDispatcher.dispatchEvent(this,"WhenHTMLSaved",uri); }
 
-  @SimpleFunction(description="Importa un progetto JSON precedentemente ottenuto con ExportProject.")
+  @SimpleFunction(description="Import a JSON project previously created with ExportProject.")
   public void ImportProject(String json) {
     try {
       JSONObject root=new JSONObject(json);
