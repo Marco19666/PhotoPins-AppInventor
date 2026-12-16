@@ -49,7 +49,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   private WebView webView;
   private String imageSource = "";
   private String fitMode = "contain";
-  private String defaultPinColor = "#FFFFFF";
+  private String defaultPinColor = "#90EE90";
   private int defaultPinSize = 18;
   private long nextPinSequence = 1;
   private String selectedPinId = "";
