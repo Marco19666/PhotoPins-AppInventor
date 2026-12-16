@@ -24,6 +24,8 @@ jobs:
         run: |
           mkdir -p extension-template/src/com/photopins/appinventor
           cp src/com/photopins/appinventor/*.java extension-template/src/com/photopins/appinventor/
+          mkdir -p extension-template/src/com/photopins/appinventor/aiwebres
+          cp -R src/com/photopins/appinventor/aiwebres/. extension-template/src/com/photopins/appinventor/aiwebres/
       - name: Build AIX
         working-directory: extension-template
         run: ant extensions
