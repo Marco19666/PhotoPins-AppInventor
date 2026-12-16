@@ -1,4 +1,4 @@
-name: Build Image Interactive AIX
+name: Build PhotoPins AIX
 
 on:
   push:
