@@ -156,11 +156,6 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     render();
   }
 
-  private void clearActionItems(String category) {
-    actionLists.put(category, new LinkedHashMap<String,String>());
-    render();
-  }
-
   @SimpleFunction(description="Aggiunge un URL immagine alla categoria Images. Ogni chiamata aggiunge una voce.")
   public void AggiungiImmagine(String url) { addActionItem("image", url, url); }
   @SimpleFunction(description="Aggiunge un URL alla categoria Links. Ogni chiamata aggiunge una voce.")
@@ -186,25 +181,6 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void AggiungiExcel(String url) { addActionItem("excel", url, url); }
   @SimpleFunction(description="Aggiunge un foglio Google. Usa il link di condivisione o di pubblicazione.")
   public void AggiungiFoglioGoogle(String url) { addActionItem("sheet", url, url); }
-
-  @SimpleFunction(description="Svuota la lista Images.")
-  public void CancellaListaImages() { clearActionItems("image"); }
-  @SimpleFunction(description="Svuota la lista Links.")
-  public void CancellaListaLinks() { clearActionItems("link"); }
-  @SimpleFunction(description="Svuota la lista YouTube.")
-  public void CancellaListaYouTube() { clearActionItems("youtube"); }
-  @SimpleFunction(description="Svuota la lista Spotify.")
-  public void CancellaListaSpotify() { clearActionItems("spotify"); }
-  @SimpleFunction(description="Svuota la galleria fotografica.")
-  public void CancellaListaGalleria() { clearActionItems("gallery"); }
-  @SimpleFunction(description="Svuota la lista immagini con testo.")
-  public void CancellaListaImmaginiConTesto() { clearActionItems("imageText"); }
-  @SimpleFunction(description="Svuota la lista audio.")
-  public void CancellaListaAudio() { clearActionItems("audio"); }
-  @SimpleFunction(description="Svuota la lista Excel.")
-  public void CancellaListaExcel() { clearActionItems("excel"); }
-  @SimpleFunction(description="Svuota la lista Fogli Google.")
-  public void CancellaListaFogliGoogle() { clearActionItems("sheet"); }
   @SimpleFunction(description="Aggiunge un URL Google Maps Embed. Ogni chiamata aggiunge una voce.")
   public void AggiungiMappa(String url) {
     String value = url == null ? "" : url.trim();
@@ -220,14 +196,6 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void AggiungiPanoramica(String url) { addActionItem("panorama", url, url); }
   @SimpleFunction(description="Aggiunge un modello 3D GLB, GLTF o 3MF tramite URL HTTP/HTTPS.")
   public void AggiungiModello3D(String url) { addActionItem("model3d", url, url); }
-  @SimpleFunction(description="Svuota la lista Mappe.")
-  public void CancellaListaMappe() { clearActionItems("map"); }
-  @SimpleFunction(description="Svuota la lista PDF.")
-  public void CancellaListaPDF() { clearActionItems("pdf"); }
-  @SimpleFunction(description="Svuota la lista Panoramiche.")
-  public void CancellaListaPanoramiche() { clearActionItems("panorama"); }
-  @SimpleFunction(description="Svuota la lista Modelli 3D.")
-  public void CancellaListaModelli3D() { clearActionItems("model3d"); }
 
   @SimpleFunction(description="Apre il popup per associare una nuova azione al pin selezionato.")
   public void AssociaAzioneAlPinSelezionato() {
@@ -322,7 +290,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       clipboard.setPrimaryClip(clip);
       QuandoHTMLCopiato();
     } catch (Exception e) {
-      QuandoErroreEsportazione("COPIA_HTML_FALLITA", e.getMessage()==null?"Impossibile copiare l'HTML negli appunti.":e.getMessage());
+      QuandoErrore("COPIA_HTML_FALLITA", e.getMessage()==null?"Impossibile copiare l'HTML negli appunti.":e.getMessage());
     }
   }
 
@@ -343,7 +311,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       form.startActivityForResult(intent, saveHtmlRequestCode);
     } catch (Exception e) {
       pendingHtml = "";
-      QuandoErroreEsportazione("AVVIO_SALVATAGGIO_FALLITO", e.getMessage()==null?"Impossibile aprire il selettore di salvataggio.":e.getMessage());
+      QuandoErrore("AVVIO_SALVATAGGIO_FALLITO", e.getMessage()==null?"Impossibile aprire il selettore di salvataggio.":e.getMessage());
     }
   }
 
@@ -366,15 +334,12 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       QuandoHTMLSalvato(uri.toString());
     } catch (Exception e) {
       pendingHtml = "";
-      QuandoErroreEsportazione("SCRITTURA_HTML_FALLITA", e.getMessage()==null?"Impossibile scrivere il file HTML.":e.getMessage());
+      QuandoErrore("SCRITTURA_HTML_FALLITA", e.getMessage()==null?"Impossibile scrivere il file HTML.":e.getMessage());
     }
   }
 
   @SimpleEvent(description="Si verifica quando il file HTML è stato salvato. Restituisce l'URI del documento creato.")
   public void QuandoHTMLSalvato(String uri) { EventDispatcher.dispatchEvent(this,"QuandoHTMLSalvato",uri); }
-
-  @SimpleEvent(description="Segnala un errore durante il salvataggio del file HTML.")
-  public void QuandoErroreEsportazione(String codice,String messaggio) { EventDispatcher.dispatchEvent(this,"QuandoErroreEsportazione",codice,messaggio); }
 
   @SimpleFunction(description="Importa un progetto JSON precedentemente ottenuto con EsportaProgetto.")
   public void ImportaProgetto(String json) {
