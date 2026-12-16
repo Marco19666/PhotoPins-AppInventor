@@ -2,7 +2,7 @@ name: Build Image Interactive AIX
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, candidate-1 ]
   workflow_dispatch:
 
 jobs:
