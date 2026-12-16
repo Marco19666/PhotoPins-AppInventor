@@ -2,7 +2,7 @@ name: Build PhotoPins AIX
 
 on:
   push:
-    branches: [ master, candidate-1 ]
+    branches: [ master, candidate-1, candidate-1-hardening ]
   workflow_dispatch:
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
           cp -R src/com/photopins/appinventor/aiwebres/. extension-template/src/com/photopins/appinventor/aiwebres/
       - name: Build AIX
         working-directory: extension-template
-        run: ant extensions
+        run: ant extensions -Dproguard=1
       - name: Upload AIX artifact
         uses: actions/upload-artifact@v4
         with:
