@@ -32,8 +32,7 @@ When insertion mode is enabled, tapping the image creates a pin and selects it. 
 
 Select a pin first, then call one of these blocks:
 - AddActionToSelectedPin(): opens the action editor to assign the pin's first action.
-- EditSelectedPinAction(): opens the editor with the current action so it can be changed.
-- RemovePinAction(id): removes the action from the pin with the specified ID. The ID is supplied by the WhenPinSelected event.
+- ModifySelectedPinAction(): opens the editor with the current action so it can be changed.
 
 The action editor supports these content types:
 
@@ -93,7 +92,7 @@ The exported HTML is intended to run independently of the App Inventor screen, b
 | Event / property | Parameters / result | When it occurs |
 |---|---|---|
 | WhenImageTapped(x, y) | X and Y percentages | The user taps an empty area of the image. |
-| WhenPinSelected(id, x, y) | Pin ID and X/Y percentages | A pin is selected. Use the ID with RemovePinAction. |
+| WhenPinSelected(id, x, y) | Pin ID and X/Y percentages | A pin is selected. Use the selected pin's ID if your app needs to track which pin was selected. |
 | WhenPinMoved(id, x, y) | Pin ID and final X/Y percentages | The user finishes dragging a pin. |
 | WhenImageLoaded() | — | The image has loaded in the WebViewer. |
 | WhenProjectLoaded() | — | A JSON project has been imported successfully. |
@@ -111,5 +110,5 @@ The exported HTML is intended to run independently of the App Inventor screen, b
 3. Call SetPinInsertionMode(true).
 4. Let the user tap the image to create pins.
 5. Call SetPinInsertionMode(false) when pin placement is complete.
-6. In WhenPinSelected, call AddActionToSelectedPin() to add an action, or EditSelectedPinAction() to change an existing action.
+6. In WhenPinSelected, call AddActionToSelectedPin() to add an action, or ModifySelectedPinAction() to change an existing action.
 7. Use ExportProject() to store an editable project, or SaveHTMLFile() to create an HTML version.
