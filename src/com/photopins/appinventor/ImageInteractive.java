@@ -202,7 +202,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void AddActionToSelectedPin() {
     PinData p=pins.get(selectedPinId);
     if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Select a pin first.");return;}
-    if(p.actionType!=null && p.actionType.length()>0){WhenError("AZIONE_GIA_PRESENTE","This pin already has an action. Use EditSelectedPinAction.");return;}
+    if(p.actionType!=null && p.actionType.length()>0){WhenError("AZIONE_GIA_PRESENTE","This pin already has an action. Use ModifySelectedPinAction.");return;}
     apriEditorAzione(false);
   }
 
@@ -230,13 +230,6 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     p.actionTitle=title==null?"":title;
     p.actionContent=("image".equals(type)||"link".equals(type)||"youtube".equals(type)||"spotify".equals(type)||"map".equals(type)||"pdf".equals(type)||"panorama".equals(type)||"model3d".equals(type)||"gallery".equals(type)||"imageText".equals(type)||"audio".equals(type)||"excel".equals(type)||"sheet".equals(type))?content.trim():content;
     render();
-  }
-
-  @SimpleFunction(description="Remove the action assigned to the pin with the specified ID.")
-  public void RemovePinAction(String id) {
-    PinData p=pins.get(id);
-    if(p==null){WhenError("PIN_NON_TROVATO","ID del pin non trovato.");return;}
-    p.actionType=""; p.actionTitle=""; p.actionContent=""; render();
   }
 
   @SimpleFunction(description="Delete the currently selected pin.")
