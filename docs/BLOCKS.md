@@ -51,6 +51,7 @@ The action editor supports these content types:
 | 360° panorama | An equirectangular panorama or an HTML virtual-tour URL. |
 | 3D model | A GLB/GLTF model or an embedded Sketchfab model. |
 | Audio | An MP3, M4A, OGG, or WAV file. |
+| Video file | A direct MP4, WebM, or OGG video file URL. |
 | Excel | An XLS/XLSX file displayed through Office online viewer. |
 | Google Sheets | A shared or published Google Sheet. |
 
@@ -64,6 +65,7 @@ The following blocks add entries to the lists used by the action editor. Call a 
 - AddGalleryPhoto(url)
 - AddCaptionedImage(url, caption)
 - AddAudio(url)
+- AddVideo(url)
 - AddExcelFile(url)
 - AddGoogleSheet(url)
 - AddMap(url)
