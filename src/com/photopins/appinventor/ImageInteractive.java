@@ -78,7 +78,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void SetWebViewer(WebViewer viewer) {
     if (viewer == null || !(viewer.getView() instanceof WebView)) {
       webView = null;
-      WhenError("WEBVIEWER_NON_VALIDO", "Collega un componente WebViewer standard di App Inventor.");
+      WhenError("WEBVIEWER_NON_VALIDO", "Connect a standard MIT App Inventor WebViewer component.");
       return;
     }
     webView = (WebView) viewer.getView();
@@ -94,7 +94,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleFunction(description="Set the image to display. Accepts an HTTP/HTTPS URL, content:// URI, file path, or app asset.")
   public void SetImage(String source) {
     if (source == null || source.trim().length() == 0) {
-      WhenError("IMMAGINE_NON_VALIDA", "Il percorso o URL dell'immagine è vuoto.");
+      WhenError("IMMAGINE_NON_VALIDA", "The image path or URL is empty.");
       return;
     }
     imageSource = normalizeSource(source.trim());
@@ -129,9 +129,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleFunction(description="Change the color and size of the selected pin.")
   public void UpdateSelectedPinStyle(String color, int size) {
     PinData p = pins.get(selectedPinId);
-    if (p == null) { WhenError("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da modificare."); return; }
+    if (p == null) { WhenError("NESSUN_PIN_SELEZIONATO", "Select a pin before editing it."); return; }
     if (!isColor(color) || size < 6 || size > 100) {
-      WhenError("STILE_NON_VALIDO", "Colore esadecimale non valido o size fuori dall'intervallo 6-100 dp."); return;
+      WhenError("STILE_NON_VALIDO", "Invalid hexadecimal color or size outside the 6-100 dp range."); return;
     }
     p.color=color; p.size=size; render();
   }
@@ -170,7 +170,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleFunction(description="Add an image with a caption. Parameters: image URL and caption text.")
   public void AddCaptionedImage(String url, String caption) {
     String u=url==null?"":url.trim(), t=caption==null?"":caption.trim();
-    if(u.length()==0||t.length()==0){WhenError("CONTENUTO_NON_VALIDO","Inserisci URL immagine e didascalia.");return;}
+    if(u.length()==0||t.length()==0){WhenError("CONTENUTO_NON_VALIDO","Enter an image URL and a caption.");return;}
     if(!(u.startsWith("http://")||u.startsWith("https://"))){WhenError("URL_NON_VALIDO","L'immagine deve avere un URL http:// o https://.");return;}
     LinkedHashMap<String,String> items=actionLists.get("imageText");
     if(items==null){items=new LinkedHashMap<String,String>();actionLists.put("imageText",items);}
@@ -185,7 +185,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleFunction(description="Add a Google Maps Embed URL. Each call adds one item.")
   public void AddMap(String url) {
     String value = url == null ? "" : url.trim();
-    if (value.length() == 0) { WhenError("CONTENUTO_NON_VALIDO", "Indirizzo o URL della mappa vuoto."); return; }
+    if (value.length() == 0) { WhenError("CONTENUTO_NON_VALIDO", "The map address or URL is empty."); return; }
     LinkedHashMap<String,String> items = actionLists.get("map");
     if (items == null) { items = new LinkedHashMap<String,String>(); actionLists.put("map", items); }
     items.put(value, value);
@@ -201,21 +201,21 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   @SimpleFunction(description="Open the editor to assign a new action to the selected pin.")
   public void AddActionToSelectedPin() {
     PinData p=pins.get(selectedPinId);
-    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Seleziona prima un pin.");return;}
-    if(p.actionType!=null && p.actionType.length()>0){WhenError("AZIONE_GIA_PRESENTE","Il pin ha già un'azione. Usa EditSelectedPinAction.");return;}
+    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Select a pin first.");return;}
+    if(p.actionType!=null && p.actionType.length()>0){WhenError("AZIONE_GIA_PRESENTE","This pin already has an action. Use EditSelectedPinAction.");return;}
     apriEditorAzione(false);
   }
 
   @SimpleFunction(description="Open the editor with the selected pin's current action loaded for editing.")
   public void EditSelectedPinAction() {
     PinData p=pins.get(selectedPinId);
-    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Seleziona prima un pin.");return;}
-    if(p.actionType==null || p.actionType.length()==0){WhenError("AZIONE_NON_PRESENTE","Il pin non ha un'azione. Usa AddActionToSelectedPin.");return;}
+    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Select a pin first.");return;}
+    if(p.actionType==null || p.actionType.length()==0){WhenError("AZIONE_NON_PRESENTE","This pin has no action. Use AddActionToSelectedPin.");return;}
     apriEditorAzione(true);
   }
 
   private void apriEditorAzione(final boolean modifica) {
-    if(webView==null){WhenError("WEBVIEWER_NON_VALIDO","Collega prima il WebViewer.");return;}
+    if(webView==null){WhenError("WEBVIEWER_NON_VALIDO","Connect the WebViewer first.");return;}
     form.runOnUiThread(new Runnable(){public void run(){
       if(webView!=null)webView.evaluateJavascript("openActionEditor("+(modifica?"true":"false")+")",null);
     }});
@@ -223,9 +223,9 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
 
   private void salvaAzioneDalPopup(String pinId,String type,String title,String content) {
     PinData p=pins.get(pinId);
-    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Il pin selezionato non è più disponibile.");return;}
+    if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","The selected pin is no longer available.");return;}
     if(!"text".equals(type)&&!"bubble".equals(type)&&!"image".equals(type)&&!"link".equals(type)&&!"youtube".equals(type)&&!"spotify".equals(type)&&!"map".equals(type)&&!"pdf".equals(type)&&!"panorama".equals(type)&&!"model3d".equals(type)&&!"gallery".equals(type)&&!"imageText".equals(type)&&!"audio".equals(type)&&!"excel".equals(type)&&!"sheet".equals(type)){WhenError("TIPO_AZIONE_NON_VALIDO","Action type non valido.");return;}
-    if(content==null||content.trim().length()==0){WhenError("CONTENUTO_AZIONE_VUOTO","Inserisci il contenuto dell'azione.");return;}
+    if(content==null||content.trim().length()==0){WhenError("CONTENUTO_AZIONE_VUOTO","Enter the action content.");return;}
     p.actionType=type;
     p.actionTitle=title==null?"":title;
     p.actionContent=("image".equals(type)||"link".equals(type)||"youtube".equals(type)||"spotify".equals(type)||"map".equals(type)||"pdf".equals(type)||"panorama".equals(type)||"model3d".equals(type)||"gallery".equals(type)||"imageText".equals(type)||"audio".equals(type)||"excel".equals(type)||"sheet".equals(type))?content.trim():content;
@@ -243,7 +243,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   public void DeleteSelectedPin() {
     if (selectedPinId.length() == 0 || !pins.containsKey(selectedPinId)) {
       selectedPinId = "";
-      WhenError("NESSUN_PIN_SELEZIONATO", "Tocca prima il pin da eliminare.");
+      WhenError("NESSUN_PIN_SELEZIONATO", "Select a pin before deleting it.");
       return;
     }
     pins.remove(selectedPinId);
@@ -276,7 +276,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     try {
       return buildHtml(true);
     } catch(Exception e) {
-      WhenError("ESPORTAZIONE_HTML_FALLITA", e.getMessage()==null?"Impossibile generare il documento HTML.":e.getMessage());
+      WhenError("ESPORTAZIONE_HTML_FALLITA", e.getMessage()==null?"Unable to generate the HTML document.":e.getMessage());
       return "";
     }
   }
@@ -286,12 +286,12 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     try {
       String html = buildHtml(true);
       ClipboardManager clipboard = (ClipboardManager) form.getSystemService(Activity.CLIPBOARD_SERVICE);
-      if (clipboard == null) throw new Exception("Servizio appunti non disponibile.");
+      if (clipboard == null) throw new Exception("Clipboard service is unavailable.");
       ClipData clip = ClipData.newPlainText("HTML immagine interattiva", html);
       clipboard.setPrimaryClip(clip);
       WhenHTMLCopied();
     } catch (Exception e) {
-      WhenError("COPIA_HTML_FALLITA", e.getMessage()==null?"Impossibile copiare l'HTML negli appunti.":e.getMessage());
+      WhenError("COPIA_HTML_FALLITA", e.getMessage()==null?"Unable to copy the HTML to the clipboard.":e.getMessage());
     }
   }
 
@@ -312,7 +312,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       form.startActivityForResult(intent, saveHtmlRequestCode);
     } catch (Exception e) {
       pendingHtml = "";
-      WhenError("AVVIO_SALVATAGGIO_FALLITO", e.getMessage()==null?"Impossibile aprire il selettore di salvataggio.":e.getMessage());
+      WhenError("AVVIO_SALVATAGGIO_FALLITO", e.getMessage()==null?"Unable to open the save picker.":e.getMessage());
     }
   }
 
@@ -326,7 +326,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     Uri uri = data.getData();
     try {
       OutputStream output = form.getContentResolver().openOutputStream(uri, "wt");
-      if (output == null) throw new Exception("Impossibile aprire il file selezionato.");
+      if (output == null) throw new Exception("Unable to open the selected file.");
       BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(output, Charset.forName("UTF-8")));
       writer.write(pendingHtml);
       writer.flush();
@@ -335,7 +335,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
       WhenHTMLSaved(uri.toString());
     } catch (Exception e) {
       pendingHtml = "";
-      WhenError("SCRITTURA_HTML_FALLITA", e.getMessage()==null?"Impossibile scrivere il file HTML.":e.getMessage());
+      WhenError("SCRITTURA_HTML_FALLITA", e.getMessage()==null?"Unable to write the HTML file.":e.getMessage());
     }
   }
 
@@ -362,7 +362,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
         pin.actionContent=o.optString("actionContent",""); loaded.put(id,pin);
       }
       imageSource=newImage; fitMode=newFit; pins.clear(); pins.putAll(loaded); selectedPinId=""; render(); WhenProjectLoaded();
-    } catch(Exception e) { WhenError("PROGETTO_NON_VALIDO",e.getMessage()==null?"JSON non valido.":e.getMessage()); }
+    } catch(Exception e) { WhenError("PROGETTO_NON_VALIDO",e.getMessage()==null?"Invalid JSON.":e.getMessage()); }
   }
 
   private String normalizeSource(String s) {
@@ -435,8 +435,8 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
     h.append("#actionCard img{display:block;max-width:100%;max-height:58vh;object-fit:contain;border-radius:8px}#actionCard iframe{display:block;width:min(78vw,560px);height:min(44vw,315px);min-height:190px;border:0;border-radius:8px}#actionClose{position:absolute;right:9px;top:7px;border:0;background:#eee;border-radius:50%;width:30px;height:30px;font-size:20px}");
     h.append("#actionCard.bubble{border:3px solid #222;border-radius:22px}#actionCard.bubble:after{content:'';position:absolute;width:22px;height:22px;background:white;border-right:3px solid #222;border-bottom:3px solid #222;left:var(--tail-x,28px);top:var(--tail-y,auto);transform:rotate(var(--tail-rot,45deg))}");
     h.append("#editorShade{display:none;position:absolute;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:16px}#editorCard{width:100%;max-width:440px;max-height:94%;overflow:auto;background:#fff;color:#222;border-radius:16px;padding:18px;box-shadow:0 8px 30px #0008}#editorCard h3{margin:0 0 14px;font-size:20px}#editorCard label{display:block;font-size:14px;font-weight:bold;margin:12px 0 5px}#editorCard select,#editorCard input,#editorCard textarea{width:100%;font:16px Arial,sans-serif;padding:10px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222}#editorCard textarea{min-height:110px;resize:vertical}#editorButtons{display:flex;gap:10px;margin-top:18px}#editorButtons button{flex:1;padding:11px;border:0;border-radius:9px;font-size:15px}#editorCancel{background:#eee;color:#222}#editorSave{background:#1976d2;color:white}</style></head><body><div id='stage'>");
-    if(imageSource.length()>0) h.append("<img id='photo' src='").append(safeImage).append("' alt='Immagine interattiva'>");
-    else h.append("<div id='empty'>Seleziona un'immagine con il blocco SetImage.</div>");
+    if(imageSource.length()>0) h.append("<img id='photo' src='").append(safeImage).append("' alt='Interactive image'>");
+    else h.append("<div id='empty'>Choose an image using the SetImage block.</div>");
     h.append("<div id='pins'></div><div id='actionShade' onclick='event.stopPropagation()'><div id='actionCard' onclick='event.stopPropagation()'><button id='actionClose' onclick='closeAction(event)'>×</button><h3 id='actionTitle'></h3><div id='actionBody'></div></div></div>");
     h.append("<div id='editorShade' onclick='event.stopPropagation()'><div id='editorCard' onclick='event.stopPropagation()'><h3 id='editorHeading'>Pin action</h3><label for='editorType'>Action type</label><select id='editorType' onchange='updateEditorFields()'><option value='text'>Text</option><option value='bubble'>Speech bubble</option><option value='image'>Images</option><option value='link'>Links</option><option value='youtube'>YouTube</option><option value='spotify'>Spotify</option><option value='map'>Map</option><option value='pdf'>PDF</option><option value='panorama'>360° panorama</option><option value='model3d'>3D model</option><option value='gallery'>Photo gallery</option><option value='imageText'>Captioned image</option><option value='audio'>Audio</option><option value='excel'>Excel (XLS/XLSX)</option><option value='sheet'>Google Sheets</option></select><div id='editorFields'></div><div id='editorButtons'><button id='editorCancel' onclick='closeEditor()'>Cancel</button><button id='editorSave' onclick='saveEditor()'>Save</button></div></div></div></div><script>");
     h.append("const pinData=").append(data).append(";const fit='").append(fitMode).append("';let selectedPinId='").append(jsEscape(selectedPinId)).append("';let editingPinId='';");
@@ -453,7 +453,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
         listsJson.put(entry.getKey(), itemsJson);
       }
     } catch (Exception e) {
-      WhenError("SERIALIZZAZIONE_LISTE_FALLITA", e.getMessage()==null?"Impossibile trasferire le liste al JavaScript.":e.getMessage());
+      WhenError("SERIALIZZAZIONE_LISTE_FALLITA", e.getMessage()==null?"Unable to pass the content lists to JavaScript.":e.getMessage());
     }
     // JSON valido anche con apostrofi, virgolette e caratteri speciali; '<' neutralizzato per evitare chiusure di script.
     h.append("const actionLists=").append(listsJson.toString().replace("<", "\\u003c")).append(";");
@@ -498,7 +498,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
             if (total > 20 * 1024 * 1024) throw new Exception("PDF troppo grande: limite 20 MB.");
             output.write(buffer, 0, count);
           }
-          if (total == 0) throw new Exception("Il file PDF è vuoto.");
+          if (total == 0) throw new Exception("The PDF file is empty.");
           final String encoded = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
           form.runOnUiThread(new Runnable() {
             public void run() {
