@@ -26,7 +26,7 @@ jobs:
           cp src/com/photopins/appinventor/*.java extension-template/src/com/photopins/appinventor/
           mkdir -p extension-template/src/com/photopins/appinventor/aiwebres
           cp -R src/com/photopins/appinventor/aiwebres/. extension-template/src/com/photopins/appinventor/aiwebres/
-      - name: Build AIX
+      - name: Build AIX with ProGuard
         working-directory: extension-template
         run: ant extensions -Dproguard=1
       - name: Upload AIX artifact
