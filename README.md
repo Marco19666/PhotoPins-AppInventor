@@ -5,7 +5,7 @@
 ## What it can do
 - Display images from HTTP/HTTPS URLs, Android content URIs, file URLs, local paths, and app assets.
 - Add pins by tapping the image, select them, drag them to new positions, and change their color and size.
-- Attach text, speech bubbles, images, links, YouTube and Spotify content, maps, PDFs, 360° panoramas, 3D models, photo galleries, audio, Excel files, and Google Sheets.
+- Attach text, speech bubbles, images, links, YouTube and Spotify content, maps, PDFs, 360° panoramas, 3D models, photo galleries, audio and direct video files, Excel files, and Google Sheets.
 - Save a project as JSON and restore it later.
 - Export the interactive image as a standalone HTML file, or copy its HTML source to the Android clipboard.
 
