@@ -207,7 +207,7 @@ public class ImageInteractive extends AndroidNonvisibleComponent implements Acti
   }
 
   @SimpleFunction(description="Open the editor with the selected pin's current action loaded for editing.")
-  public void EditSelectedPinAction() {
+  public void ModifySelectedPinAction() {
     PinData p=pins.get(selectedPinId);
     if(p==null){WhenError("NESSUN_PIN_SELEZIONATO","Select a pin first.");return;}
     if(p.actionType==null || p.actionType.length()==0){WhenError("AZIONE_NON_PRESENTE","This pin has no action. Use AddActionToSelectedPin.");return;}
